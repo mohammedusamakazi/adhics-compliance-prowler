@@ -274,9 +274,7 @@ Promise.all(["data.json", "narration.json", "audio/manifest.json"].map(u => fetc
   document.querySelectorAll(".vp").forEach(e => e.textContent = v.prowler || "");
   document.querySelectorAll(".va").forEach(e => e.textContent = v["adhics-compliance-prowler"] || "");
   document.querySelectorAll(".vm").forEach(e => e.textContent = v.moto || "");
-  $("voicenote").textContent = manifest?.engine === "google"
-   ? "The narration is a synthetic voice: Google Cloud Text-to-Speech, Chirp 3 HD, Indian English. MUK Health is a fictional company."
-   : "The narration is a synthetic voice made with the open-source Kokoro model. MUK Health is a fictional company.";
+  $("voicenote").textContent = "The narration is a synthetic voice made with the open-source Kokoro model. MUK Health is a fictional company.";
   build(); renderAll(); wire(); fromHash();
  });
 
