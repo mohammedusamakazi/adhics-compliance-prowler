@@ -1,0 +1,96 @@
+name: ci
+
+# Every push and pull request: validate the mapping, then prove the pack against the real,
+# pinned Prowler release (its validator, its loader, its plug-in discovery, its guardrail
+# evaluator and its CLI). No cloud account or credentials are needed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  PROWLER_VERSION: "5.55.0"
+  # Commit of the Prowler 5.55.0 tag, so the source used here can never move.
+  PROWLER_COMMIT: 1fe7b9bfb5836b03cb3ad7a2b9f8b00f425a5c9b
+
+jobs:
+  build:
+    name: Validate mapping, test, package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: make install
+      - name: Mapping is valid and generated files are current
+        run: make check
+      - name: Unit tests
+        run: make test
+      - name: Build the wheel
+        run: make wheel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  prowler:
+    name: Prove against the pinned Prowler release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out Prowler source at the pinned release
+        uses: actions/checkout@v7
+        with:
+          repository: prowler-cloud/prowler
+          ref: ${{ env.PROWLER_COMMIT }}
+          path: prowler-src
+          sparse-checkout: |
+            prowler/providers/aws/services
+            skills/prowler-compliance-review
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Check snapshot matches the pinned Prowler source
+        run: |
+          python scripts/snapshot_checks.py prowler-src "$PROWLER_VERSION" --output "$RUNNER_TEMP/snapshot.txt"
+          diff <(grep -v '^#' "$RUNNER_TEMP/snapshot.txt") <(grep -v '^#' "data/prowler-aws-checks-$PROWLER_VERSION.txt")
+
+      - name: Prowler's own compliance validator
+        working-directory: prowler-src
+        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/muk_prowler_packs/universal/adhics_2.0.json"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel
+          path: dist
+      - name: Install Prowler and the pack
+        run: pip install "prowler==$PROWLER_VERSION" dist/*.whl
+
+      - name: Loader, plug-in discovery, guardrails and config (Prowler's own functions)
+        run: python scripts/verify_with_prowler.py
+
+      - name: Prowler CLI lists the framework and its requirements
+        env:
+          NO_COLOR: "1"
+        run: |
+          nocolor() { sed 's/\x1b\[[0-9;]*m//g'; }
+          prowler aws --list-compliance | nocolor | tee "$RUNNER_TEMP/list.txt"
+          grep -q "adhics_2.0" "$RUNNER_TEMP/list.txt"
+          prowler aws --list-compliance-requirements adhics_2.0 | nocolor | tee "$RUNNER_TEMP/reqs.txt"
+          grep -q "CS 1.2" "$RUNNER_TEMP/reqs.txt"
