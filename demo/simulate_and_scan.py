@@ -140,7 +140,7 @@ def main() -> None:
 
         # From here on every change is an AWS CLI command, recorded with its output, as a person would type it.
         cli = Recorder(out)
-        cli.run("versions", 'pip show prowler adhics-compliance-prowler | grep -E "^(Name|Version|Summary):"', shell=True)
+        cli.run("versions", 'pip show prowler adhics-compliance-prowler | grep -E "^(Name|Version):"', shell=True)
         prowler(["--list-compliance"], out, "list-compliance", timings)
         prowler(["--list-compliance-requirements", "adhics_2.0"], out, "list-requirements", timings)
         scan(1, out, timings)
