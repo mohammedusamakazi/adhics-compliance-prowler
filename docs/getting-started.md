@@ -22,7 +22,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 
 ```bash
 pip install "prowler==5.55.0" \
-  "muk-prowler-compliance-packs @ git+https://github.com/mohammedusamakazi/muk-prowler-compliance-packs@v0.1.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.1.0"
 ```
 
 The pack is a normal Python package. Prowler finds it through a Python entry point, so there is no
@@ -44,7 +44,7 @@ prowler aws --list-compliance-requirements adhics_2.0
 ## 4. Get the scan configuration
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/muk-prowler-compliance-packs/v0.1.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.1.0/examples/prowler-config-uae.yaml
 ```
 
 Open it and set the periods your own policy defines (unused-credential age, log retention, deadline to
@@ -105,15 +105,15 @@ region policy applied too widely can lock out workloads and people.
 ## Upgrade or remove
 
 ```bash
-pip install --upgrade "muk-prowler-compliance-packs @ git+https://github.com/mohammedusamakazi/muk-prowler-compliance-packs@<new-tag>"
-pip uninstall muk-prowler-compliance-packs
+pip install --upgrade "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@<new-tag>"
+pip uninstall adhics-compliance-prowler
 ```
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `adhics_2.0` is not listed | The pack is installed in a different Python environment from Prowler | Install both in the same virtual environment; check with `pip show muk-prowler-compliance-packs` |
+| `adhics_2.0` is not listed | The pack is installed in a different Python environment from Prowler | Install both in the same virtual environment; check with `pip show adhics-compliance-prowler` |
 | `pip` says *requires a different Python* | Python 3.14 or later | Use Python 3.10 to 3.13, as Prowler does |
 | CS 1.2, CO 9.2 or DP 1.4 fail with *Configuration not valid for this requirement* | The scan ran without the UAE config, or with extra regions | Pass `--config-file prowler-config-uae.yaml` with `organizations_enabled_regions: [me-central-1]` |
 | No result for `organizations_scp_check_deny_regions` | The credentials cannot list service control policies | Run that part from the management account or a delegated administrator |

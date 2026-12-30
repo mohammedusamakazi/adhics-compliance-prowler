@@ -67,5 +67,5 @@ providers: [aws]
 prowler_checks_snapshot: data/prowler-aws-checks-5.55.0.txt
 
 outputs:
-  json: src/muk_prowler_packs/universal/adhics_2.0.json
+  json: src/adhics_compliance_prowler/universal/adhics_2.0.json
   coverage_report: docs/coverage/adhics_2.0.md

@@ -82,7 +82,7 @@ class Svg:
 
 
 def pack_numbers(repo):
-    fw = json.loads((repo / "src/muk_prowler_packs/universal/adhics_2.0.json").read_text())
+    fw = json.loads((repo / "src/adhics_compliance_prowler/universal/adhics_2.0.json").read_text())
     reqs = fw["requirements"]
     partial = sum(1 for r in reqs if r["attributes"]["Coverage"] == "Partial")
     checks = {c for r in reqs for c in r["checks"].get("aws", [])}
@@ -91,9 +91,9 @@ def pack_numbers(repo):
 
 def hero(path, repo):
     total, partial, manual, checks = pack_numbers(repo)
-    s = Svg(1200, 560, "MUK Prowler compliance packs: the ADHICS V2 healthcare standard as a Prowler framework "
+    s = Svg(1200, 560, "ADHICS Compliance for Prowler: the ADHICS V2 healthcare standard as a Prowler framework "
                        "for AWS, mapped control by control, validated in CI and installed as a plug-in")
-    s.text(48, 62, "MUK Prowler compliance packs", size=30, weight=700, anchor="start")
+    s.text(48, 62, "ADHICS Compliance for Prowler", size=30, weight=700, anchor="start")
     s.text(48, 94, "ADHICS V2, the Abu Dhabi healthcare cyber security standard, as a Prowler framework for AWS.",
            size=16, anchor="start", opacity=0.72)
 

@@ -35,7 +35,7 @@ def check(condition: bool, message: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--json", default=str(REPO / "src/muk_prowler_packs/universal" / f"{FRAMEWORK}.json"))
+    parser.add_argument("--json", default=str(REPO / "src/adhics_compliance_prowler/universal" / f"{FRAMEWORK}.json"))
     parser.add_argument("--config", default=str(REPO / "examples/prowler-config-uae.yaml"))
     args = parser.parse_args()
 

@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Prowler's own compliance validator
         working-directory: prowler-src
-        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/muk_prowler_packs/universal/adhics_2.0.json"
+        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
       - name: Checks added or removed since the pinned snapshot (information only)
         run: |
           python scripts/snapshot_checks.py prowler-src master --output "$RUNNER_TEMP/master.txt"

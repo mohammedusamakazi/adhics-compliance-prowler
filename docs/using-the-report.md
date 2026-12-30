@@ -96,7 +96,7 @@ and catches regressions between audits.
 |---|---|
 | The CSV and OCSF files from the scan | Timestamped, per-resource results tied to account and region |
 | The config file used | Shows the residency setting and the periods the scan enforced |
-| The Prowler and pack versions (`pip show prowler muk-prowler-compliance-packs`) | Makes the result reproducible |
+| The Prowler and pack versions (`pip show prowler adhics-compliance-prowler`) | Makes the result reproducible |
 | The manual evidence register | Covers what a scan cannot see |
 
 Store the files in the UAE region, in a bucket with Object Lock, so the evidence itself meets the
