@@ -125,6 +125,10 @@ def main() -> None:
             "before_regions": run["regions"][::-1] if run["regions"][0] != "me-central-1" else run["regions"],
         },
     }
+    data["files"] = {
+        "prowler-config-uae.yaml": (REPO / "examples" / "prowler-config-uae.yaml").read_text(encoding="utf-8"),
+        "demo/mutelist-demo.yaml": (REPO / "demo" / "mutelist-demo.yaml").read_text(encoding="utf-8"),
+    }
     data["facts"] = facts(data)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
