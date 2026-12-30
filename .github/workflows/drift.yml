@@ -1,7 +1,9 @@
 name: drift
 
-# Weekly early warning: does the pack still pass against Prowler's latest code?
-# Prowler renames or removes checks from time to time; this catches it before users do.
+# Weekly early warning: does the pack still work with Prowler's latest code?
+# Prowler renames checks and changes its compliance loader from time to time; this catches it before
+# users do. GitHub pauses scheduled workflows after 60 days without repository activity: re-enable it
+# from the Actions tab, or run it by hand before upgrading the pinned Prowler release.
 
 on:
   schedule:
@@ -13,32 +15,22 @@ permissions:
 
 jobs:
   latest-prowler:
-    name: Validate against Prowler master
+    name: Full verification against Prowler master
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check out Prowler master
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: prowler-cloud/prowler
           ref: master
           path: prowler-src
-          sparse-checkout: |
-            prowler/providers/aws/services
-            skills/prowler-compliance-review
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Prowler's own compliance validator
-        working-directory: prowler-src
-        # The validator only knows checks inside Prowler's tree, so the pack's own check is placed there first.
-        run: |
-          cp -R "$GITHUB_WORKSPACE"/src/adhics_compliance_prowler/checks/services/organizations/organizations_* \
-            prowler/providers/aws/services/organizations/
-          python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
+
       - name: Checks added or removed since the pinned snapshot (information only)
-        # Runs even when the validator fails: that is exactly when the diff is needed.
-        if: ${{ !cancelled() }}
         run: |
           python scripts/snapshot_checks.py prowler-src master --output "$RUNNER_TEMP/master.txt"
           diff <(grep -v '^#' data/prowler-aws-checks-5.55.0.txt) <(grep -v '^#' "$RUNNER_TEMP/master.txt") \
@@ -47,3 +39,35 @@ jobs:
             echo "### AWS checks changed in Prowler master since 5.55.0"
             echo '```diff'; cat "$RUNNER_TEMP/diff.txt"; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Prowler master, the pack and the test tools
+        run: |
+          moto=$(grep -oE '"moto(\[all\])?==[0-9.]+' prowler-src/pyproject.toml | head -1 | tr -d '"' | sed 's/\[all\]//')
+          pip install ./prowler-src . "${moto:-moto}" "pytest==9.2.0"
+
+      - name: Prowler's own compliance validator
+        working-directory: prowler-src
+        # The validator only knows checks inside Prowler's tree, so the pack's own check is placed there.
+        # Done after installing Prowler, so the copy never becomes part of the installed package.
+        run: |
+          cp -R "$GITHUB_WORKSPACE"/src/adhics_compliance_prowler/checks/services/organizations/organizations_* \
+            prowler/providers/aws/services/organizations/
+          python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
+
+      - name: Loader, discovery, guardrails and config (Prowler's own functions)
+        if: ${{ !cancelled() }}
+        run: python scripts/verify_with_prowler.py
+
+      - name: The pack's region check inside Prowler, against a simulated organisation (moto)
+        if: ${{ !cancelled() }}
+        env:
+          PROWLER_SRC: ${{ github.workspace }}/prowler-src
+        run: python -m pytest -q tests/prowler
+
+      - name: Prowler CLI lists the framework and runs the pack's check
+        if: ${{ !cancelled() }}
+        env:
+          NO_COLOR: "1"
+        run: |
+          prowler aws --list-compliance | grep adhics_2.0 > /dev/null
+          prowler aws --compliance adhics_2.0 --list-checks | grep organizations_scp_denies_regions_outside_allowlist > /dev/null

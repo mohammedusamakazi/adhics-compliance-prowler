@@ -188,7 +188,18 @@ def to_prowler(framework: dict, controls: list) -> dict:
             attribute("Rationale", "Mapping Rationale", ocsf=False),
         ],
         "outputs": {
-            "table_config": {"group_by": "Domain"},
+            # One row per domain, with PASS/FAIL columns for each ADHICS compliance tier.
+            "table_config": {
+                "group_by": "Domain",
+                "split_by": {"field": "Category", "values": ["Basic", "Transitional", "Advanced"]},
+                "labels": {
+                    "group_header": "ADHICS domain",
+                    "footer_note": (
+                        "Cloud checks only evidence part of each control; manual controls need their own "
+                        "evidence. See docs/using-the-report.md."
+                    ),
+                },
+            },
             "pdf_config": {
                 "language": "en",
                 "primary_color": "#121A2B",

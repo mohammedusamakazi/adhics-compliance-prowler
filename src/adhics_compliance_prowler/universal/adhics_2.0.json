@@ -103,7 +103,19 @@
   ],
   "outputs": {
     "table_config": {
-      "group_by": "Domain"
+      "group_by": "Domain",
+      "split_by": {
+        "field": "Category",
+        "values": [
+          "Basic",
+          "Transitional",
+          "Advanced"
+        ]
+      },
+      "labels": {
+        "group_header": "ADHICS domain",
+        "footer_note": "Cloud checks only evidence part of each control; manual controls need their own evidence. See docs/using-the-report.md."
+      }
     },
     "pdf_config": {
       "language": "en",
