@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -79,6 +80,26 @@ def scan(n: int, out: Path, timings: dict) -> None:
             out, f"scan-{n}", timings)
 
 
+class Recorder:
+    """Run AWS CLI commands against the simulator and keep each command with its exact output."""
+
+    def __init__(self, out: Path):
+        self.out, self.items = out, []
+
+    def run(self, name: str, command: str, field: str | None = None, shell: bool = False) -> str:
+        cwd = self.out.parent if shell else REPO
+        proc = subprocess.run(command if shell else shlex.split(command), shell=shell, cwd=cwd, env={**env(),
+                              "AWS_PAGER": "", "AWS_DEFAULT_OUTPUT": "json"}, capture_output=True, text=True, timeout=120)
+        if proc.returncode != 0:
+            raise SystemExit(f"{command}\n{proc.stdout}\n{proc.stderr}")
+        self.items.append({"id": name, "cmd": command, "out": proc.stdout.rstrip()})
+        value = proc.stdout.strip()
+        return json.loads(value)[field] if field else value
+
+    def save(self) -> None:
+        (self.out / "cli.json").write_text(json.dumps(self.items, indent=1), encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -117,6 +138,9 @@ def main() -> None:
                                StorageEncrypted=False, BackupRetentionPeriod=7)
         steps.append({"after": 0, "what": "baseline", "resources": {"policy": loose, "volume": vol, "snapshot": snap, "database": "emr-prod"}})
 
+        # From here on every change is an AWS CLI command, recorded with its output, as a person would type it.
+        cli = Recorder(out)
+        cli.run("versions", 'pip show prowler adhics-compliance-prowler | grep -E "^(Name|Version|Summary):"', shell=True)
         prowler(["--list-compliance"], out, "list-compliance", timings)
         prowler(["--list-compliance-requirements", "adhics_2.0"], out, "list-requirements", timings)
         scan(1, out, timings)
@@ -126,46 +150,56 @@ def main() -> None:
                  "--output-formats", "csv", "--output-directory", str(out / "builtin"), "--output-filename", "builtin"],
                 out, "builtin-region-check", timings)
 
-        # Fix 1: the region policy from the repository, attached to the root in place of the loose one.
-        strict = org.create_policy(Name="deny-outside-uae", Description="Deny every region except the UAE",
-                                   Type="SERVICE_CONTROL_POLICY",
-                                   Content=(REPO / "examples" / "scp-deny-outside-uae.json").read_text(encoding="utf-8")
-                                   )["Policy"]["PolicySummary"]["Id"]
-        org.attach_policy(PolicyId=strict, TargetId=root)
-        org.detach_policy(PolicyId=loose, TargetId=root)
-        org.delete_policy(PolicyId=loose)
+        cli.run("r1_list", f'aws organizations list-policies-for-target --target-id {root} --filter SERVICE_CONTROL_POLICY'
+                ' --query "Policies[].{id:Id,name:Name}"')
+        cli.run("r1_show", f'aws organizations describe-policy --policy-id {loose} --query "Policy.Content" --output text')
+        strict = cli.run("r1_create", 'aws organizations create-policy --name deny-outside-uae --type SERVICE_CONTROL_POLICY'
+                         ' --description "Deny every region except the UAE"'
+                         ' --content file://examples/scp-deny-outside-uae.json --query "Policy.PolicySummary.Id" --output text')
+        cli.run("r1_attach", f"aws organizations attach-policy --policy-id {strict} --target-id {root}")
+        cli.run("r1_detach", f"aws organizations detach-policy --policy-id {loose} --target-id {root}")
+        cli.run("r1_check", f'aws organizations list-policies-for-target --target-id {root} --filter SERVICE_CONTROL_POLICY'
+                ' --query "Policies[].{id:Id,name:Name}"')
         steps.append({"after": 1, "what": "region policy replaced", "resources": {"policy": strict}})
         scan(2, out, timings)
 
-        # Fix 2: encryption at rest.
-        kms = boto3.client("kms", region_name=UAE)
-        key = kms.create_key(Description="emr data at rest")["KeyMetadata"]["Arn"]
-        kms.enable_key_rotation(KeyId=key)
-        ec2.enable_ebs_encryption_by_default()
-        new_snap = ec2.copy_snapshot(SourceSnapshotId=snap, SourceRegion=UAE, Encrypted=True, KmsKeyId=key,
-                                     Description="emr-attachments nightly (encrypted)")["SnapshotId"]
-        new_vol = ec2.create_volume(AvailabilityZone=f"{UAE}a", SnapshotId=new_snap, Encrypted=True, KmsKeyId=key,
-                                    TagSpecifications=[{"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "emr-attachments"}]}])["VolumeId"]
-        ec2.delete_volume(VolumeId=vol)
-        ec2.delete_snapshot(SnapshotId=snap)
-        rds.create_db_snapshot(DBInstanceIdentifier="emr-prod", DBSnapshotIdentifier="emr-prod-pre-encryption")
-        rds.copy_db_snapshot(SourceDBSnapshotIdentifier="emr-prod-pre-encryption",
-                             TargetDBSnapshotIdentifier="emr-prod-encrypted", KmsKeyId=key)
-        # The restored database also gets a parameter group that refuses connections without TLS.
-        rds.create_db_parameter_group(DBParameterGroupName="emr-postgres-tls", DBParameterGroupFamily=f"postgres{PG_VERSION.split('.')[0]}",
-                                      Description="emr: TLS required")
-        rds.modify_db_parameter_group(DBParameterGroupName="emr-postgres-tls", Parameters=[
-            {"ParameterName": "rds.force_ssl", "ParameterValue": "1", "ApplyMethod": "pending-reboot"}])
-        rds.restore_db_instance_from_db_snapshot(DBInstanceIdentifier="emr-prod-v2",
-                                                 DBSnapshotIdentifier="emr-prod-encrypted",
-                                                 DBInstanceClass="db.t3.medium",
-                                                 DBParameterGroupName="emr-postgres-tls")
-        rds.delete_db_instance(DBInstanceIdentifier="emr-prod", SkipFinalSnapshot=True)
-        rds.delete_db_snapshot(DBSnapshotIdentifier="emr-prod-pre-encryption")
+        # Fix 2: encryption at rest and in transit.
+        cli.run("r2_volumes", 'aws ec2 describe-volumes --query "Volumes[].{id:VolumeId,encrypted:Encrypted}"')
+        cli.run("r2_databases", 'aws rds describe-db-instances --query "DBInstances[].{id:DBInstanceIdentifier,encrypted:StorageEncrypted}"')
+        key = cli.run("r2_key", 'aws kms create-key --description "emr data at rest" --query KeyMetadata.KeyId --output text')
+        cli.run("r2_rotate", f"aws kms enable-key-rotation --key-id {key}")
+        cli.run("r2_default", "aws ec2 enable-ebs-encryption-by-default")
+        new_snap = cli.run("r2_copy", f"aws ec2 copy-snapshot --source-region {UAE} --source-snapshot-id {snap} --encrypted"
+                           f" --kms-key-id {key} --query SnapshotId --output text")
+        new_vol = cli.run("r2_volume", f"aws ec2 create-volume --availability-zone {UAE}a --snapshot-id {new_snap} --encrypted"
+                          f' --kms-key-id {key} --query "{{id:VolumeId,encrypted:Encrypted}}"', field="id")
+        cli.run("r2_delete_volume", f"aws ec2 delete-volume --volume-id {vol}")
+        cli.run("r2_delete_snapshot", f"aws ec2 delete-snapshot --snapshot-id {snap}")
+        cli.run("r2_db_snapshot", "aws rds create-db-snapshot --db-instance-identifier emr-prod"
+                " --db-snapshot-identifier emr-prod-pre-encryption --query DBSnapshot.Status --output text")
+        cli.run("r2_db_copy", "aws rds copy-db-snapshot --source-db-snapshot-identifier emr-prod-pre-encryption"
+                f" --target-db-snapshot-identifier emr-prod-encrypted --kms-key-id {key}"
+                ' --query "DBSnapshot.{id:DBSnapshotIdentifier,encrypted:Encrypted}"')
+        family = f"postgres{PG_VERSION.split('.')[0]}"
+        cli.run("r2_pg", f"aws rds create-db-parameter-group --db-parameter-group-name emr-postgres-tls"
+                f' --db-parameter-group-family {family} --description "TLS required"'
+                " --query DBParameterGroup.DBParameterGroupName --output text")
+        cli.run("r2_pg_ssl", "aws rds modify-db-parameter-group --db-parameter-group-name emr-postgres-tls"
+                ' --parameters "ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot"')
+        cli.run("r2_restore", "aws rds restore-db-instance-from-db-snapshot --db-instance-identifier emr-prod-v2"
+                " --db-snapshot-identifier emr-prod-encrypted --db-instance-class db.t3.medium"
+                " --db-parameter-group-name emr-postgres-tls"
+                ' --query "DBInstance.{id:DBInstanceIdentifier,encrypted:StorageEncrypted}"')
+        cli.run("r2_delete_db", "aws rds delete-db-instance --db-instance-identifier emr-prod --skip-final-snapshot"
+                " --query DBInstance.DBInstanceStatus --output text")
+        cli.run("r2_delete_db_snapshot", "aws rds delete-db-snapshot --db-snapshot-identifier emr-prod-pre-encryption"
+                " --query DBSnapshot.Status --output text")
         steps.append({"after": 2, "what": "encryption at rest", "resources": {
             "key": key, "volume": new_vol, "snapshot": new_snap, "database": "emr-prod-v2",
             "parameter_group": "emr-postgres-tls", "postgres": PG_VERSION}})
         scan(3, out, timings)
+        cli.run("evidence", f"ls -lh {out.name}/scan-3/compliance", shell=True)
+        cli.save()
     finally:
         server.stop()
 

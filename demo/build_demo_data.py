@@ -83,6 +83,7 @@ def facts(data: dict) -> dict:
         "bt": sum(1 for c in controls if c["tier"] in ("Basic", "Transitional")),
         "sp": sum(1 for c in controls if c["sp"]),
         "sp_manual": sum(1 for c in controls if c["sp"] and not c["checks"]),
+        "s1_pf": s1["passing_findings"], "s3_pf": s3["passing_findings"],
         "s1_fail": s1["counts"]["fail"], "s1_pass": s1["counts"]["pass"],
         "s1_none": s1["counts"]["none"] + s1["counts"]["muted"],
         "s2_fail": s2["counts"]["fail"], "s3_fail": s3["counts"]["fail"], "s3_pass": s3["counts"]["pass"],
@@ -144,6 +145,8 @@ def main() -> None:
         "prowler-config-uae.yaml": (REPO / "examples" / "prowler-config-uae.yaml").read_text(encoding="utf-8"),
         "demo/mutelist-demo.yaml": (REPO / "demo" / "mutelist-demo.yaml").read_text(encoding="utf-8"),
     }
+    data["cli"] = {item["id"]: {"cmd": item["cmd"], "out": tidy(item["out"])}
+                   for item in json.loads((args.scans / "cli.json").read_text(encoding="utf-8"))}
     data["facts"] = facts(data)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -1,8 +1,10 @@
 name: demo
 
 # Builds the data and narration for the walkthrough. Real Prowler and this pack scan a simulated AWS
-# organisation (moto) three times; the narration is spoken by an open-source voice model (Kokoro) on
-# the runner. Nothing here touches a real AWS account.
+# organisation (moto) three times, and the fixes between scans are AWS CLI commands against the same
+# simulator. Nothing here touches a real AWS account. The narration is spoken by Google Cloud
+# Text-to-Speech (Chirp 3 HD, Indian English) when the GOOGLE_TTS_API_KEY secret is set; without it,
+# an open-source model (Kokoro) on the runner speaks a draft.
 
 on:
   push:
@@ -29,6 +31,8 @@ jobs:
           python-version: "3.12"
       - name: Install Prowler, the pack and the AWS simulator
         run: pip install "prowler==$PROWLER_VERSION" "moto[server]==$MOTO_VERSION" .
+      - name: AWS CLI on the runner
+        run: aws --version
       - name: Simulate, scan, fix, scan again
         run: python demo/simulate_and_scan.py --out demo-out
       - name: Summary
@@ -43,8 +47,10 @@ jobs:
           path: demo-out
 
   voice:
-    name: Narration (Kokoro voice model)
+    name: Narration
     needs: scans
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -58,14 +64,28 @@ jobs:
           path: demo-out
       - name: Build the walkthrough data from the scans
         run: python demo/build_demo_data.py --scans demo-out --out walkthrough/data.json
-      - name: Install the voice model's tools
+      - name: Install audio tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+      - name: Speak the narration (Google Chirp 3 HD, Indian English)
+        if: ${{ env.GOOGLE_TTS_API_KEY != '' }}
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+          python demo/speak.py --engine google --narration demo/narration.json --data walkthrough/data.json --out walkthrough/audio
+          for v in Charon Iapetus Orus Sadaltager Achird; do
+            python demo/speak.py --engine google --voice "en-IN-Chirp3-HD-$v" --only b01 \
+              --narration demo/narration.json --data walkthrough/data.json --out "voice-samples/$v"
+          done
+      - name: Speak a draft narration (open-source voice, no key set)
+        if: ${{ env.GOOGLE_TTS_API_KEY == '' }}
+        run: |
           pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
           pip install "kokoro==0.9.4" "transformers==4.51.3" "soundfile==0.14.0"
-      - name: Speak the narration
-        run: python demo/speak.py --narration demo/narration.json --data walkthrough/data.json --out walkthrough/audio
+          python demo/speak.py --engine kokoro --narration demo/narration.json --data walkthrough/data.json --out walkthrough/audio
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: demo-walkthrough
           path: walkthrough
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ env.GOOGLE_TTS_API_KEY != '' }}
+        with:
+          name: voice-samples
+          path: voice-samples
