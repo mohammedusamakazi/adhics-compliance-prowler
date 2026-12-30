@@ -25,8 +25,11 @@ import sys
 import time
 from pathlib import Path
 
-import boto3
-from moto.server import ThreadedMotoServer
+# Must be set before moto loads: without it the simulator preloads public images and their snapshots.
+os.environ["MOTO_AMIS_PATH"] = str(Path(__file__).resolve().parent / "no-amis.json")
+
+import boto3  # noqa: E402
+from moto.server import ThreadedMotoServer  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 UAE, IRELAND = "me-central-1", "eu-west-1"
@@ -68,6 +71,7 @@ def scan(n: int, out: Path, timings: dict) -> None:
     folder = out / f"scan-{n}"
     folder.mkdir(parents=True, exist_ok=True)
     prowler(["--compliance", "adhics_2.0", "--config-file", str(REPO / "examples" / "prowler-config-uae.yaml"),
+             "--mutelist-file", str(REPO / "examples" / "mutelist-outside-uae.yaml"),
              "--region", *REGIONS, "--output-formats", "csv", "json-ocsf",
              "--output-directory", str(folder), "--output-filename", f"muk-health-scan-{n}"],
             out, f"scan-{n}", timings)
