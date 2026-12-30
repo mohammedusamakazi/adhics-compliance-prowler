@@ -185,3 +185,12 @@ def test_pack_checks_are_found_by_layout(tmp_path):
     (check / "organizations_example_check.metadata.json").write_text("{}", encoding="utf-8")
     assert build.load_plugin_check_ids(tmp_path) == {"organizations_example_check"}
 
+
+def test_table_splits_each_domain_by_compliance_tier(framework, controls):
+    table = build.to_prowler(framework, controls)["outputs"]["table_config"]
+    values = table["split_by"]["values"]
+    assert table["split_by"]["field"] == "Category"
+    assert values == ["Basic", "Transitional", "Advanced"]
+    # Prowler matches split values by substring, so no tier name may contain another.
+    assert not any(a != b and a in b for a in values for b in values)
+
