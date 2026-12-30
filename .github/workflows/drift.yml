@@ -1,0 +1,43 @@
+name: drift
+
+# Weekly early warning: does the pack still pass against Prowler's latest code?
+# Prowler renames or removes checks from time to time; this catches it before users do.
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-prowler:
+    name: Validate against Prowler master
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out Prowler master
+        uses: actions/checkout@v7
+        with:
+          repository: prowler-cloud/prowler
+          ref: master
+          path: prowler-src
+          sparse-checkout: |
+            prowler/providers/aws/services
+            skills/prowler-compliance-review
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Prowler's own compliance validator
+        working-directory: prowler-src
+        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/muk_prowler_packs/universal/adhics_2.0.json"
+      - name: Checks added or removed since the pinned snapshot (information only)
+        run: |
+          python scripts/snapshot_checks.py prowler-src master --output "$RUNNER_TEMP/master.txt"
+          diff <(grep -v '^#' data/prowler-aws-checks-5.55.0.txt) <(grep -v '^#' "$RUNNER_TEMP/master.txt") \
+            | tee "$RUNNER_TEMP/diff.txt" || true
+          {
+            echo "### AWS checks changed in Prowler master since 5.55.0"
+            echo '```diff'; cat "$RUNNER_TEMP/diff.txt"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
