@@ -222,6 +222,8 @@ function boot() {
  $("voice").onclick = () => { state.voice = !state.voice; $("voice").textContent = state.voice ? "Voice on" : "Voice off"; $("voice").setAttribute("aria-pressed", String(state.voice)); if (state.playing) go(state.i, true); };
  $("speed").onclick = () => { state.rate = state.rate === 1 ? 1.25 : state.rate === 1.25 ? 1.5 : 1; $("speed").textContent = state.rate + "×"; $("audio").playbackRate = state.rate; };
  $("audio").onended = () => { if (state.playing) advance(); };
+ addEventListener("hashchange", () => { if (!state.playing) fromHash(); });
+ fromHash();
  addEventListener("keydown", e => {
   if (e.target.closest("input,textarea,select,summary")) return;
   if (e.code === "Space" && !e.target.closest("button,a")) { e.preventDefault(); $("pp").click(); }
@@ -229,6 +231,8 @@ function boot() {
   if (e.key === "ArrowLeft") $("prev").click();
  });
 }
+
+function fromHash() { const m = /^#step-(\d+)$/.exec(location.hash); if (m && B[+m[1] - 1]) go(+m[1] - 1, false); }
 
 function short(d) { return ({"Communications and Operations Management": "Operations", "Information Systems Acquisition, Development, and Maintenance": "System development",
  "Information Security Incident Management": "Incidents", "Information Systems Continuity Management": "Continuity", "Physical and Environmental Security": "Physical",
@@ -251,6 +255,7 @@ function go(i, autoplay) {
  const beat = B[i];
  B[i].do.forEach(d => apply(d, !reduce));
  $("cap").textContent = fill(beat.text);
+ if (location.hash !== `#step-${i + 1}`) history.replaceState(null, "", `#step-${i + 1}`);
  SCENES.forEach(([k], n) => { const btn = $("scenes").children[n]; const cur = k === beat.scene; btn.setAttribute("aria-current", String(cur));
   const ids = B.map((b, x) => b.scene === k ? x : -1).filter(x => x >= 0); const done = ids.filter(x => x <= i).length; btn.querySelector("span").style.width = (100 * done / ids.length) + "%"; });
  if (!autoplay) return;

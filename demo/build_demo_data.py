@@ -59,8 +59,10 @@ def summarise(rows: list[dict], all_ids: list[str]) -> dict:
     return {
         "status": status,
         "counts": {k: sum(1 for v in status.values() if v == k) for k in ("fail", "pass", "manual", "muted", "none")},
-        "failing_findings": sum(1 for r in rows if r["STATUS"] == "FAIL" and r["MUTED"] != "True"),
-        "muted_findings": sum(1 for r in rows if r["MUTED"] == "True"),
+        # Unique findings (a finding maps to several controls), the same numbers Prowler prints.
+        "failing_findings": sum(1 for f in findings.values() if f["status"] == "FAIL" and not f["muted"]),
+        "passing_findings": sum(1 for f in findings.values() if f["status"] == "PASS" and not f["muted"]),
+        "muted_findings": sum(1 for f in findings.values() if f["muted"]),
         "findings": sorted(findings.values(), key=lambda f: (f["status"] != "FAIL", f["muted"], f["check"])),
         "assessed": rows[0]["ASSESSMENTDATE"] if rows else "",
         "live_findings": len(live),
@@ -128,6 +130,13 @@ def main() -> None:
             "before_regions": run["regions"][::-1] if run["regions"][0] != "me-central-1" else run["regions"],
         },
     }
+    # The page's totals must be the ones Prowler printed, e.g. "64.86% (24) FAIL │ 27.03% (10) PASS │ 8.11% (3) MUTED".
+    for n, scan in enumerate(data["scans"], 1):
+        line = [l for l in terminal[f"scan-{n}"] if "FAIL" in l and "MUTED" in l][-1]
+        printed = [int(x) for x in re.findall(r"\((\d+)\)", line)]
+        mine = [scan["failing_findings"], scan["passing_findings"], scan["muted_findings"]]
+        if printed != mine:
+            raise SystemExit(f"scan {n}: Prowler printed {printed}, the walkthrough counted {mine}")
     data["files"] = {
         "prowler-config-uae.yaml": (REPO / "examples" / "prowler-config-uae.yaml").read_text(encoding="utf-8"),
         "demo/mutelist-demo.yaml": (REPO / "demo" / "mutelist-demo.yaml").read_text(encoding="utf-8"),
