@@ -24,9 +24,9 @@ source:
   next_revision: "2027-05"
   url: https://www.doh.gov.ae/en/programs-initiatives/Aamen
 
-# Counts the build enforces, taken from the standard's Appendix 2 (Summary of Controls).
-# Appendix 1 of the standard states 58 Basic and 40 Transitional controls; its per-control table
-# (Appendix 2) lists 59 and 39. This pack follows the per-control table. See docs/mapping-method.md.
+# Counts the build enforces. Categories follow the body of the standard, which agrees with Appendix 1
+# (58 Basic, 40 Transitional, 33 Advanced). Appendix 2 differs for one control only: it lists AC 2.2 as
+# Basic where the body and Appendix 1 say Transitional. See docs/mapping-method.md and ADR 0009.
 expected:
   total: 131
   by_domain:
@@ -42,8 +42,8 @@ expected:
     Information Security Incident Management: 7
     Information Systems Continuity Management: 4
   by_category:
-    Basic: 59
-    Transitional: 39
+    Basic: 58
+    Transitional: 40
     Advanced: 33
   service_provider: 70
 

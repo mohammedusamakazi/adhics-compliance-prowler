@@ -898,7 +898,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T5.2.1",
-        "Rationale": "The unused-credential checks show that IAM users inactive past the configured period are disabled, matching the requirement to deactivate accounts after a defined inactivity; set the period to the entity's own value. Avoiding the root user removes the account's one inherently shared identity. The registration workflow itself is manual."
+        "Rationale": "The unused-credential checks show that IAM users inactive past the configured period are disabled, matching the requirement to deactivate accounts after a defined inactivity; set the period to the entity's own value. The root-usage check flags the account's one inherently shared identity, but only when it was used in the last day, so it is weak evidence. The registration workflow itself is manual."
       },
       "checks": {
         "aws": [
@@ -915,23 +915,19 @@
       "attributes": {
         "Domain": "Access Control",
         "Control": "AC 2 User Access Management",
-        "Category": "Basic",
+        "Category": "Transitional",
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T5.2.2",
-        "Rationale": "MFA checks cover the root user, console users and administrators. Policy checks flag full '*:*' admin rights and privilege-escalation paths, and that permissions are granted through groups or roles. Secret-scanning checks look for credentials hard-coded in Lambda, EC2 user data, launch templates, CloudFormation outputs, SSM documents and CodeBuild. Client VPN connection logging shows remote access is monitored. Approval records and need-to-know decisions are manual."
+        "Rationale": "MFA checks cover the root user, console users and administrators. Privilege-escalation checks flag policies that let an identity grant itself more rights, and no root access keys means no shared, long-lived root credentials. Secret-scanning checks look for credentials hard-coded in Lambda, EC2 user data, launch templates, CloudFormation outputs, SSM documents and CodeBuild. Client VPN connection logging shows remote access is monitored. Prowler's checks that fail any attached administrator policy are left out: ADHICS allows administrator accounts for administrative work, so their failure would not mean a gap. Approval records and need-to-know decisions are manual."
       },
       "checks": {
         "aws": [
           "iam_root_mfa_enabled",
           "iam_user_mfa_enabled_console_access",
           "iam_administrator_access_with_mfa",
-          "iam_aws_attached_policy_no_administrative_privileges",
-          "iam_customer_attached_policy_no_administrative_privileges",
-          "iam_inline_policy_no_administrative_privileges",
           "iam_policy_allows_privilege_escalation",
           "iam_inline_policy_allows_privilege_escalation",
-          "iam_policy_attached_only_to_group_or_roles",
           "iam_avoid_root_usage",
           "awslambda_function_no_secrets_in_variables",
           "awslambda_function_no_secrets_in_code",
@@ -940,7 +936,8 @@
           "cloudformation_stack_outputs_find_secrets",
           "ssm_document_secrets",
           "codebuild_project_no_secrets_in_variables",
-          "ec2_client_vpn_endpoint_connection_logging_enabled"
+          "ec2_client_vpn_endpoint_connection_logging_enabled",
+          "iam_no_root_access_key"
         ]
       }
     },
@@ -1052,7 +1049,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T5.4.1, T5.4.2, T5.4.5",
-        "Rationale": "Security group and network ACL checks show cloud network access is not open to the whole internet, including remote-admin ports SSH and RDP. Detecting unauthorised devices on the entity's own network is manual."
+        "Rationale": "Security group checks show cloud network access is not open to the whole internet, including remote-admin ports SSH and RDP, and the default security group allows no traffic. Network ACL checks are left out: the default ACL is open by design and filtering is done by security groups. Detecting unauthorised devices on the entity's own network is manual."
       },
       "checks": {
         "aws": [
@@ -1061,7 +1058,6 @@
           "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22",
           "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389",
           "ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports",
-          "ec2_networkacl_allow_ingress_any_port",
           "ec2_securitygroup_default_restrict_traffic"
         ]
       }
@@ -1115,15 +1111,12 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T5.4.6",
-        "Rationale": "Subnet, public-IP and database exposure checks show internal systems are separated from the internet. Network Firewall shows a perimeter device in each VPC. Least-privilege peering routes and route-table change alarms support routing protection. Flow logs and GuardDuty monitor traffic for malicious activity. Covert-channel scans and rule reviews are manual."
+        "Rationale": "Subnets that do not hand out public IPs by default and databases that are not public show internal systems are kept off the internet. Least-privilege peering routes and alarms on route-table changes support routing control. Flow logs and GuardDuty monitor traffic for malicious activity. Left out: AWS Network Firewall in every VPC (a third-party or central inspection firewall is equally valid), any instance with a public IP (internet-facing systems are allowed), and the public-and-private subnet check (it fails a VPC with only private subnets, the safest layout). Perimeter design and rule reviews are manual."
       },
       "checks": {
         "aws": [
-          "vpc_subnet_separate_private_public",
           "vpc_subnet_no_public_ip_by_default",
-          "ec2_instance_public_ip",
           "rds_instance_no_public_access",
-          "networkfirewall_in_all_vpc",
           "vpc_peering_routing_tables_with_least_privilege",
           "vpc_flow_logs_enabled",
           "guardduty_is_enabled",
@@ -1176,7 +1169,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T5.5.2",
-        "Rationale": "CloudTrail in every region records AWS API activity against the calling identity. Avoiding the shared root user keeps actions attributable to individuals. Application-level user IDs are manual."
+        "Rationale": "CloudTrail in every region records AWS API activity against the calling identity. The root-usage check flags recent use of the shared root user (only the last day, so weak evidence). Application-level user IDs are manual."
       },
       "checks": {
         "aws": [
@@ -1385,7 +1378,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T3.5.1",
-        "Rationale": "AWS Backup checks show plans and vaults exist and that backups are encrypted; Vault Lock keeps backups from being deleted or changed from the live environment. Service checks show databases, tables, file systems and volumes are actually backed up. Restore testing and recovery objectives are manual."
+        "Rationale": "AWS Backup checks show backup plans and vaults exist and that backups are encrypted; Vault Lock keeps backups from being deleted or changed from the live environment. Database, table and file-system checks show those stores are actually backed up. Checks that require every volume and database to be in an AWS Backup plan are left out: ADHICS asks for essential systems, and native backups also count. Restore testing and recovery objectives are manual."
       },
       "checks": {
         "aws": [
@@ -1395,10 +1388,8 @@
           "backup_recovery_point_encrypted",
           "backup_vaults_lock_enabled",
           "rds_instance_backup_enabled",
-          "rds_instance_protected_by_backup_plan",
           "dynamodb_tables_pitr_enabled",
-          "efs_have_backup_enabled",
-          "ec2_ebs_volume_protected_by_backup_plan"
+          "efs_have_backup_enabled"
         ]
       }
     },
@@ -1411,15 +1402,12 @@
         "Control": "CO 5 Backup and Archival",
         "Category": "Advanced",
         "ServiceProvider": "Yes",
-        "Coverage": "Partial",
+        "Coverage": "Manual",
         "UAEIAReference": "T3.5.1",
-        "Rationale": "S3 lifecycle rules automate archival and expiry; Object Lock preserves archived objects unchanged for a set period. The retention schedule and destruction records are manual."
+        "Rationale": "Retention and archival apply to the data sets the entity chooses. Prowler's lifecycle and Object Lock checks flag every bucket, so their failure would not mean an ADHICS gap; use them on archive buckets if helpful. The retention schedule, archival and destruction records are manual."
       },
       "checks": {
-        "aws": [
-          "s3_bucket_lifecycle_enabled",
-          "s3_bucket_object_lock"
-        ]
+        "aws": []
       }
     },
     {
@@ -1433,7 +1421,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T3.6.1, T3.6.2",
-        "Rationale": "CloudTrail, VPC flow logs, S3 access logs, API Gateway and WAF logging show the cloud generates logs. Log file validation, KMS encryption and a private trail bucket protect them from tampering. Delivery to CloudWatch with alarms on unauthorised calls, failed logins, root use and sign-in without MFA shows alerting. Review frequency and response roles are manual."
+        "Rationale": "CloudTrail, VPC flow logs, API Gateway and WAF logging show the cloud generates activity logs. Log file validation, KMS encryption and a private trail bucket protect them from tampering. Delivery to CloudWatch with alarms on unauthorised calls, failed logins, root use and sign-in without MFA shows alerting. S3 access logging is left out because Prowler requires it on every bucket. Review frequency and response roles are manual."
       },
       "checks": {
         "aws": [
@@ -1444,7 +1432,6 @@
           "cloudtrail_logs_s3_bucket_is_not_publicly_accessible",
           "cloudtrail_cloudwatch_logging_enabled",
           "vpc_flow_logs_enabled",
-          "s3_bucket_server_access_logging_enabled",
           "apigateway_restapi_logging_enabled",
           "wafv2_webacl_logging_enabled",
           "cloudwatch_log_metric_filter_unauthorized_api_calls",
@@ -1505,14 +1492,13 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T7.6.4",
-        "Rationale": "Macie finds sensitive data in S3, account-level Block Public Access stops buckets from being made public, and CloudWatch Logs data protection policies mask sensitive data in logs. Endpoint and email DLP are manual."
+        "Rationale": "Macie finds sensitive data in S3 and account-level Block Public Access stops buckets from being made public. The log-group data protection check is left out because it requires a policy on every log group. Endpoint, email and network data leakage prevention are manual."
       },
       "checks": {
         "aws": [
           "macie_is_enabled",
           "macie_automated_sensitive_data_discovery_enabled",
-          "s3_account_level_public_access_blocks",
-          "cloudwatch_log_group_data_protection_policy_configured"
+          "s3_account_level_public_access_blocks"
         ]
       }
     },
@@ -1565,7 +1551,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "",
-        "Rationale": "Systems Manager shows instances are managed and compliant with their patch baseline; runtime and engine version checks show no obsolete Lambda runtimes, database engines or Kubernetes versions; minor upgrades apply automatically to databases. Device firmware and staged roll-out are manual."
+        "Rationale": "Systems Manager shows instances are managed and compliant with their patch baseline; runtime and engine version checks show no obsolete Lambda runtimes, database engines or Kubernetes versions. Automatic minor upgrades for databases are left out: ADHICS asks for patches to be tested on a subset first, so turning them off can be the compliant choice. Device firmware and staged roll-out are manual."
       },
       "checks": {
         "aws": [
@@ -1573,8 +1559,7 @@
           "ec2_instance_managed_by_ssm",
           "awslambda_function_using_supported_runtimes",
           "rds_instance_deprecated_engine_version",
-          "eks_cluster_uses_a_supported_version",
-          "rds_instance_minor_version_upgrade_enabled"
+          "eks_cluster_uses_a_supported_version"
         ]
       }
     },
@@ -1626,18 +1611,18 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T4.2.2",
-        "Rationale": "The region policy check, with this pack's guardrail forcing the allowed regions to exactly the UAE region, shows the organisation blocks AWS use outside the UAE. Note the check passes when the policy includes the configured region, so confirm the policy denies every other region. Secure-transport bucket policies refuse unencrypted transfers. Email practice and Malaffi integration are manual."
+        "Rationale": "The pack's region check passes only when a service control policy attached to the organization root denies every region except exactly the configured list, and the guardrail requires that list to be me-central-1, so AWS use outside the UAE is blocked. Secure-transport bucket policies refuse unencrypted transfers. Email practice, Malaffi integration and remote support from abroad are manual."
       },
       "checks": {
         "aws": [
-          "organizations_scp_check_deny_regions",
+          "organizations_scp_denies_regions_outside_allowlist",
           "s3_bucket_secure_transport_policy"
         ]
       },
       "config_requirements": [
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "subset",
           "Value": [
@@ -1646,7 +1631,7 @@
         },
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "superset",
           "Value": [
@@ -1734,7 +1719,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T4.2.5",
-        "Rationale": "Load balancer, CloudFront, database, messaging, migration, streaming, cache and search checks show integrations inside AWS use TLS with secure policies. Device-side encryption and the inventory of integration points are manual."
+        "Rationale": "Load balancer, CloudFront, database, data-warehouse, file-transfer, messaging, migration, streaming, cache and search checks show integrations inside AWS require TLS with secure policies, and that file transfer servers do not offer plain FTP. Device-side encryption and the inventory of integration points are manual."
       },
       "checks": {
         "aws": [
@@ -1748,7 +1733,9 @@
           "dms_endpoint_ssl_enabled",
           "kafka_cluster_in_transit_encryption_enabled",
           "elasticache_redis_cluster_in_transit_encryption_enabled",
-          "opensearch_service_domains_node_to_node_encryption_enabled"
+          "opensearch_service_domains_node_to_node_encryption_enabled",
+          "redshift_cluster_in_transit_encryption_enabled",
+          "transfer_server_in_transit_encryption_enabled"
         ]
       }
     },
@@ -1872,11 +1859,10 @@
         "ServiceProvider": "No",
         "Coverage": "Partial",
         "UAEIAReference": "T4.5.3",
-        "Rationale": "Separate public and private subnets, a closed default security group, least-privilege peering routes and no automatic Transit Gateway attachments show cloud networks are segmented with controlled paths. On-premises device networks are manual."
+        "Rationale": "A closed default security group, least-privilege peering routes and no automatic Transit Gateway attachments show cloud networks are segmented with controlled paths between them. On-premises and medical-device networks are manual."
       },
       "checks": {
         "aws": [
-          "vpc_subnet_separate_private_public",
           "ec2_securitygroup_default_restrict_traffic",
           "vpc_peering_routing_tables_with_least_privilege",
           "ec2_transitgateway_auto_accept_vpc_attachments"
@@ -1962,11 +1948,11 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "M5.2.4",
-        "Rationale": "The region policy check, guarded to the UAE region only, supports keeping data in the UAE (confirm the policy denies every other region). Public-access checks show stores holding health data are not exposed. Access limited to people in the UAE or licensed by DoH, and need-based access, are manual."
+        "Rationale": "The pack's region check, guarded to me-central-1, shows the organization denies AWS use outside the UAE. Public-access checks show stores holding health data are not exposed. Access limited to people in the UAE or licensed by DoH, and need-based access, are manual."
       },
       "checks": {
         "aws": [
-          "organizations_scp_check_deny_regions",
+          "organizations_scp_denies_regions_outside_allowlist",
           "s3_account_level_public_access_blocks",
           "s3_bucket_public_access",
           "rds_instance_no_public_access",
@@ -1977,7 +1963,7 @@
       "config_requirements": [
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "subset",
           "Value": [
@@ -1986,7 +1972,7 @@
         },
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "superset",
           "Value": [
@@ -2112,31 +2098,41 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T6.3.2",
-        "Rationale": "Residency: the region policy check, with this pack's guardrail requiring the allowed regions to be exactly me-central-1, shows AWS use is restricted to the UAE; single-region keys avoid copying key material abroad. The check passes when the policy includes the configured region, so confirm it denies all others; global services such as IAM sit outside regions. Encryption: customer-managed KMS keys, encrypted storage and TLS-only transfers. Standard KMS keys still live in AWS hardware, so meeting 'the provider does not store the keys' needs imported key material or an external key store, which a scan only partly shows. Logging, misconfiguration and vulnerability scanning and backup cover item 13. Multi-tenant isolation contracts, remote support and independent testing are manual."
+        "Rationale": "Residency: the pack's region check passes only when an SCP attached to the organization root denies every region except exactly the configured list, and the guardrail requires that list to be me-central-1. Global services such as IAM sit outside regions and need separate review. Encryption: storage, database, messaging and search checks show data is encrypted at rest, and TLS-only policies cover transit. Key custody is only partly evidenced: the KMS checks accept AWS-managed keys, and meeting 'the provider does not supply or hold the keys' needs customer-managed keys with imported material or an external key store, which no check can tell apart. Logging, misconfiguration and vulnerability scanning and backup cover item 13. Multi-tenant isolation, remote support and independent testing are manual."
       },
       "checks": {
         "aws": [
-          "organizations_scp_check_deny_regions",
-          "kms_cmk_not_multi_region",
-          "kms_cmk_are_used",
+          "organizations_scp_denies_regions_outside_allowlist",
           "kms_cmk_rotation_enabled",
           "s3_bucket_kms_encryption",
           "rds_instance_storage_encrypted",
           "ec2_ebs_default_encryption",
           "dynamodb_tables_kms_cmk_encryption_enabled",
           "backup_vaults_encrypted",
-          "s3_bucket_secure_transport_policy",
           "elbv2_insecure_ssl_ciphers",
           "cloudtrail_multi_region_enabled",
           "securityhub_enabled",
           "inspector2_is_enabled",
-          "backup_plans_exist"
+          "backup_plans_exist",
+          "ec2_ebs_volume_encryption",
+          "ec2_ebs_snapshots_encrypted",
+          "rds_cluster_storage_encrypted",
+          "rds_snapshots_encrypted",
+          "efs_encryption_at_rest_enabled",
+          "sns_topics_kms_encryption_at_rest_enabled",
+          "opensearch_service_domains_encryption_at_rest_enabled",
+          "elasticache_redis_cluster_rest_encryption_enabled",
+          "redshift_cluster_encrypted_at_rest",
+          "documentdb_cluster_storage_encrypted",
+          "kinesis_stream_encrypted_at_rest",
+          "workspaces_volume_encryption_enabled",
+          "s3_bucket_secure_transport_policy"
         ]
       },
       "config_requirements": [
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "subset",
           "Value": [
@@ -2145,7 +2141,7 @@
         },
         {
           "Provider": "aws",
-          "Check": "organizations_scp_check_deny_regions",
+          "Check": "organizations_scp_denies_regions_outside_allowlist",
           "ConfigKey": "organizations_enabled_regions",
           "Operator": "superset",
           "Value": [
@@ -2318,7 +2314,7 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T7.4.1, T7.4.2",
-        "Rationale": "Rotation, protection against accidental deletion, no blanket kms:* rights and alarms on key disabling or deletion cover key lifecycle management. Storage and transport checks show encryption at rest and in transit. Key strength and storage standards are manual."
+        "Rationale": "Rotation, protection against accidental deletion, no blanket kms:* rights and alarms on key disabling or deletion cover key lifecycle management. Storage, database, messaging and search checks show data is encrypted at rest; TLS checks and no plain FTP cover data in transit. The S3 KMS check is left out here because S3's default encryption is already encryption at rest. Key strength and storage standards are manual."
       },
       "checks": {
         "aws": [
@@ -2328,11 +2324,24 @@
           "iam_inline_policy_no_full_access_to_kms",
           "cloudwatch_log_metric_filter_disable_or_scheduled_deletion_of_kms_cmk",
           "ec2_ebs_default_encryption",
-          "s3_bucket_kms_encryption",
           "rds_instance_storage_encrypted",
           "efs_encryption_at_rest_enabled",
           "s3_bucket_secure_transport_policy",
-          "rds_instance_transport_encrypted"
+          "rds_instance_transport_encrypted",
+          "ec2_ebs_volume_encryption",
+          "ec2_ebs_snapshots_encrypted",
+          "rds_cluster_storage_encrypted",
+          "rds_snapshots_encrypted",
+          "dynamodb_tables_kms_cmk_encryption_enabled",
+          "sns_topics_kms_encryption_at_rest_enabled",
+          "opensearch_service_domains_encryption_at_rest_enabled",
+          "elasticache_redis_cluster_rest_encryption_enabled",
+          "redshift_cluster_encrypted_at_rest",
+          "documentdb_cluster_storage_encrypted",
+          "kinesis_stream_encrypted_at_rest",
+          "workspaces_volume_encryption_enabled",
+          "redshift_cluster_in_transit_encryption_enabled",
+          "transfer_server_in_transit_encryption_enabled"
         ]
       }
     },
@@ -2483,14 +2492,12 @@
         "ServiceProvider": "Yes",
         "Coverage": "Partial",
         "UAEIAReference": "T8.2.1, T8.3.3",
-        "Rationale": "GuardDuty and Security Hub produce and gather the alerts to assess; Incident Manager response plans support a defined procedure; a registered security contact gives AWS a channel to reach the team. Notifying the Health SOC and escalation are manual."
+        "Rationale": "GuardDuty and Security Hub produce and gather the alerts the procedure starts from. Prowler's Incident Manager check is left out (a specific product, not an ADHICS requirement), as is its security-contact check, which always returns MANUAL. Procedures, roles, notifying the Abu Dhabi Health SOC and escalation are manual."
       },
       "checks": {
         "aws": [
           "guardduty_is_enabled",
-          "securityhub_enabled",
-          "ssmincidents_enabled_with_plans",
-          "account_security_contact_information_is_registered"
+          "securityhub_enabled"
         ]
       }
     },
@@ -2556,12 +2563,11 @@
         "ServiceProvider": "No",
         "Coverage": "Partial",
         "UAEIAReference": "T8.2.7",
-        "Rationale": "Log file validation proves audit logs were not altered, Object Lock keeps evidence unchanged, and log retention keeps records for the configured period. Evidence procedures and post-incident analysis are manual."
+        "Rationale": "Log file validation proves audit logs were not altered, and log retention keeps records for the configured period. Object Lock is left out because Prowler requires it on every bucket. Evidence procedures, chain of custody and post-incident analysis are manual."
       },
       "checks": {
         "aws": [
           "cloudtrail_log_file_validation_enabled",
-          "s3_bucket_object_lock",
           "cloudwatch_log_group_retention_policy_specific_days_enabled"
         ]
       }
@@ -2649,14 +2655,12 @@
         "Control": "SC 2 Information Systems Continuity Planning",
         "Category": "Advanced",
         "ServiceProvider": "No",
-        "Coverage": "Partial",
+        "Coverage": "Manual",
         "UAEIAReference": "T9.3.1",
-        "Rationale": "An AWS Elastic Disaster Recovery job shows recovery has been run, for example as a drill. The test schedule, results and plan updates are manual."
+        "Rationale": "Continuity tests can be run with AWS Elastic Disaster Recovery, AWS Backup restore tests or the entity's own failover drills, so no single check can show they happen. The test schedule, results and plan updates are manual."
       },
       "checks": {
-        "aws": [
-          "drs_job_exist"
-        ]
+        "aws": []
       }
     }
   ]

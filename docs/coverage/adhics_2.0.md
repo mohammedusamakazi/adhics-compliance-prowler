@@ -9,10 +9,10 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | Measure | Value |
 |---|---|
 | Controls in the standard | 131 |
-| Controls with cloud evidence (partial) | 42 (32%) |
-| Controls that stay manual | 89 (68%) |
-| Distinct Prowler AWS checks used | 144 |
-| ...of which provided by this pack | 0 |
+| Controls with cloud evidence (partial) | 40 (31%) |
+| Controls that stay manual | 91 (69%) |
+| Distinct Prowler AWS checks used | 138 |
+| ...of which provided by this pack | 1 |
 | Controls with configuration guardrails | 3 |
 
 "Partial" means the listed checks prove part of the control from AWS configuration. No control is marked fully covered: every control also asks for policy, process or people evidence that a scan cannot see.
@@ -25,22 +25,22 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | AM Asset Management | 19 | 4 | 15 |
 | PE Physical and Environmental Security | 12 | 0 | 12 |
 | AC Access Control | 16 | 9 | 7 |
-| CO Communications and Operations Management | 33 | 19 | 14 |
+| CO Communications and Operations Management | 33 | 18 | 15 |
 | DP Data Privacy and Protection | 9 | 3 | 6 |
 | CS Cloud Security | 2 | 1 | 1 |
 | TP Third Party Security | 4 | 0 | 4 |
 | SA Information Systems Acquisition, Development, and Maintenance | 13 | 1 | 12 |
 | IM Information Security Incident Management | 7 | 2 | 5 |
-| SC Information Systems Continuity Management | 4 | 2 | 2 |
+| SC Information Systems Continuity Management | 4 | 1 | 3 |
 
 ## By category
 
 | Category | Controls | Partial | Manual |
 |---|---:|---:|---:|
-| Basic | 59 | 16 | 43 |
-| Transitional | 39 | 12 | 27 |
-| Advanced | 33 | 14 | 19 |
-| Service Provider set (overlaps the above) | 70 | 29 | 41 |
+| Basic | 58 | 15 | 43 |
+| Transitional | 40 | 13 | 27 |
+| Advanced | 33 | 12 | 21 |
+| Service Provider set (overlaps the above) | 70 | 28 | 42 |
 
 ## Every control
 
@@ -280,16 +280,16 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 |---|---|---|:-:|---|---|
 | AC 1.1 | Access Control Policy | Basic |  | manual | none (manual) |
 | AC 2.1 | User Registration and De- Registration | Basic | yes | partial | `iam_user_console_access_unused`<br>`iam_user_accesskey_unused`<br>`iam_avoid_root_usage` |
-| AC 2.2 | Privilege Management | Basic | yes | partial | `iam_root_mfa_enabled`<br>`iam_user_mfa_enabled_console_access`<br>`iam_administrator_access_with_mfa`<br>`iam_aws_attached_policy_no_administrative_privileges`<br>`iam_customer_attached_policy_no_administrative_privileges`<br>`iam_inline_policy_no_administrative_privileges`<br>`iam_policy_allows_privilege_escalation`<br>`iam_inline_policy_allows_privilege_escalation`<br>`iam_policy_attached_only_to_group_or_roles`<br>`iam_avoid_root_usage`<br>`awslambda_function_no_secrets_in_variables`<br>`awslambda_function_no_secrets_in_code`<br>`ec2_instance_secrets_user_data`<br>`ec2_launch_template_no_secrets`<br>`cloudformation_stack_outputs_find_secrets`<br>`ssm_document_secrets`<br>`codebuild_project_no_secrets_in_variables`<br>`ec2_client_vpn_endpoint_connection_logging_enabled` |
+| AC 2.2 | Privilege Management | Transitional | yes | partial | `iam_root_mfa_enabled`<br>`iam_user_mfa_enabled_console_access`<br>`iam_administrator_access_with_mfa`<br>`iam_policy_allows_privilege_escalation`<br>`iam_inline_policy_allows_privilege_escalation`<br>`iam_avoid_root_usage`<br>`awslambda_function_no_secrets_in_variables`<br>`awslambda_function_no_secrets_in_code`<br>`ec2_instance_secrets_user_data`<br>`ec2_launch_template_no_secrets`<br>`cloudformation_stack_outputs_find_secrets`<br>`ssm_document_secrets`<br>`codebuild_project_no_secrets_in_variables`<br>`ec2_client_vpn_endpoint_connection_logging_enabled`<br>`iam_no_root_access_key` |
 | AC 2.3 | Use and Management of Security Credential | Basic | yes | partial | `iam_password_policy_lowercase`<br>`iam_password_policy_uppercase`<br>`iam_password_policy_number`<br>`iam_password_policy_symbol`<br>`cognito_user_pool_password_policy_lowercase`<br>`cognito_user_pool_password_policy_uppercase`<br>`cognito_user_pool_password_policy_number`<br>`cognito_user_pool_password_policy_symbol`<br>`secretsmanager_automatic_rotation_enabled` |
 | AC 3.1 | Access Control for Portable and Medical Devices | Transitional | yes | manual | none (manual) |
 | AC 3.2 | Access Control for Assets and Equipment in Teleworking Sites | Transitional | yes | manual | none (manual) |
 | AC 3.3 | Telehealth Security | Basic | yes | manual | none (manual) |
 | AC 4.1 | Review of User Access Rights | Basic | yes | partial | `accessanalyzer_enabled` |
-| AC 5.1 | Access to Network and Network Services | Basic | yes | partial | `ec2_securitygroup_allow_ingress_from_internet_to_all_ports`<br>`ec2_securitygroup_allow_ingress_from_internet_to_any_port`<br>`ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22`<br>`ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389`<br>`ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports`<br>`ec2_networkacl_allow_ingress_any_port`<br>`ec2_securitygroup_default_restrict_traffic` |
+| AC 5.1 | Access to Network and Network Services | Basic | yes | partial | `ec2_securitygroup_allow_ingress_from_internet_to_all_ports`<br>`ec2_securitygroup_allow_ingress_from_internet_to_any_port`<br>`ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22`<br>`ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389`<br>`ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports`<br>`ec2_securitygroup_default_restrict_traffic` |
 | AC 5.2 | Equipment Identification in Network | Advanced |  | manual | none (manual) |
 | AC 5.3 | Remote Diagnostic and Configuration Protection | Advanced |  | partial | `ec2_instance_port_ssh_exposed_to_internet`<br>`ec2_instance_port_rdp_exposed_to_internet`<br>`ec2_instance_port_telnet_exposed_to_internet` |
-| AC 5.4 | Network Routing Control | Transitional | yes | partial | `vpc_subnet_separate_private_public`<br>`vpc_subnet_no_public_ip_by_default`<br>`ec2_instance_public_ip`<br>`rds_instance_no_public_access`<br>`networkfirewall_in_all_vpc`<br>`vpc_peering_routing_tables_with_least_privilege`<br>`vpc_flow_logs_enabled`<br>`guardduty_is_enabled`<br>`cloudwatch_changes_to_network_route_tables_alarm_configured` |
+| AC 5.4 | Network Routing Control | Transitional | yes | partial | `vpc_subnet_no_public_ip_by_default`<br>`rds_instance_no_public_access`<br>`vpc_peering_routing_tables_with_least_privilege`<br>`vpc_flow_logs_enabled`<br>`guardduty_is_enabled`<br>`cloudwatch_changes_to_network_route_tables_alarm_configured` |
 | AC 5.5 | Wireless Access | Transitional |  | manual | none (manual) |
 | AC 6.1 | Secure Log-On Procedures | Basic | yes | manual | none (manual) |
 | AC 6.2 | User Identification and Authentication | Basic | yes | partial | `cloudtrail_multi_region_enabled`<br>`cloudtrail_multi_region_enabled_logging_management_events`<br>`iam_avoid_root_usage` |
@@ -301,11 +301,11 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **AC 2.1 User Registration and De- Registration.** Register and remove users through a formal process, give everyone a unique account, avoid shared accounts and disable inactive ones.
 
-*Why:* The unused-credential checks show that IAM users inactive past the configured period are disabled, matching the requirement to deactivate accounts after a defined inactivity; set the period to the entity's own value. Avoiding the root user removes the account's one inherently shared identity. The registration workflow itself is manual.
+*Why:* The unused-credential checks show that IAM users inactive past the configured period are disabled, matching the requirement to deactivate accounts after a defined inactivity; set the period to the entity's own value. The root-usage check flags the account's one inherently shared identity, but only when it was used in the last day, so it is weak evidence. The registration workflow itself is manual.
 
 **AC 2.2 Privilege Management.** Grant least privilege, keep admin accounts for admin work, never hard-code service credentials, and require MFA for privileged and remote access.
 
-*Why:* MFA checks cover the root user, console users and administrators. Policy checks flag full '*:*' admin rights and privilege-escalation paths, and that permissions are granted through groups or roles. Secret-scanning checks look for credentials hard-coded in Lambda, EC2 user data, launch templates, CloudFormation outputs, SSM documents and CodeBuild. Client VPN connection logging shows remote access is monitored. Approval records and need-to-know decisions are manual.
+*Why:* MFA checks cover the root user, console users and administrators. Privilege-escalation checks flag policies that let an identity grant itself more rights, and no root access keys means no shared, long-lived root credentials. Secret-scanning checks look for credentials hard-coded in Lambda, EC2 user data, launch templates, CloudFormation outputs, SSM documents and CodeBuild. Client VPN connection logging shows remote access is monitored. Prowler's checks that fail any attached administrator policy are left out: ADHICS allows administrator accounts for administrative work, so their failure would not mean a gap. Approval records and need-to-know decisions are manual.
 
 **AC 2.3 Use and Management of Security Credential.** Manage credentials securely: change defaults, store passwords hashed, enforce complex passwords, rotate them, lock out repeated failures and keep history.
 
@@ -329,7 +329,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **AC 5.1 Access to Network and Network Services.** Grant network access by rule and need, use secure channels for remote access, and detect unauthorised equipment.
 
-*Why:* Security group and network ACL checks show cloud network access is not open to the whole internet, including remote-admin ports SSH and RDP. Detecting unauthorised devices on the entity's own network is manual.
+*Why:* Security group checks show cloud network access is not open to the whole internet, including remote-admin ports SSH and RDP, and the default security group allows no traffic. Network ACL checks are left out: the default ACL is open by design and filtering is done by security groups. Detecting unauthorised devices on the entity's own network is manual.
 
 **AC 5.2 Equipment Identification in Network.** Identify all equipment connected to the network and detect unauthorised devices automatically.
 
@@ -341,7 +341,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **AC 5.4 Network Routing Control.** Control network routing, separate internal from internet-facing systems, use perimeter firewalls and monitor traffic for malicious content.
 
-*Why:* Subnet, public-IP and database exposure checks show internal systems are separated from the internet. Network Firewall shows a perimeter device in each VPC. Least-privilege peering routes and route-table change alarms support routing protection. Flow logs and GuardDuty monitor traffic for malicious activity. Covert-channel scans and rule reviews are manual.
+*Why:* Subnets that do not hand out public IPs by default and databases that are not public show internal systems are kept off the internet. Least-privilege peering routes and alarms on route-table changes support routing control. Flow logs and GuardDuty monitor traffic for malicious activity. Left out: AWS Network Firewall in every VPC (a third-party or central inspection firewall is equally valid), any instance with a public IP (internet-facing systems are allowed), and the public-and-private subnet check (it fails a VPC with only private subnets, the safest layout). Perimeter design and rule reviews are manual.
 
 **AC 5.5 Wireless Access.** Secure wireless access: hide internal networks, authorise wireless use and admit only trusted devices.
 
@@ -353,7 +353,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **AC 6.2 User Identification and Authentication.** Give each user a unique ID and log their activity against it.
 
-*Why:* CloudTrail in every region records AWS API activity against the calling identity. Avoiding the shared root user keeps actions attributable to individuals. Application-level user IDs are manual.
+*Why:* CloudTrail in every region records AWS API activity against the calling identity. The root-usage check flags recent use of the shared root user (only the last day, so weak evidence). Application-level user IDs are manual.
 
 **AC 6.3 Use of System Utilities.** Restrict, authorise, inventory and monitor tools that can override system and application controls.
 
@@ -372,29 +372,29 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | CO 3.2 | System Acceptance and Testing | Transitional | yes | manual | none (manual) |
 | CO 4.1 | Controls Against Malware | Transitional | yes | partial | `guardduty_is_enabled`<br>`guardduty_ec2_malware_protection_enabled`<br>`guardduty_runtime_monitoring_enabled` |
 | CO 4.2 | Gateway Level Protection for Malware | Advanced |  | partial | `ses_identity_dkim_enabled` |
-| CO 5.1 | Backup Management | Basic | yes | partial | `backup_plans_exist`<br>`backup_vaults_exist`<br>`backup_vaults_encrypted`<br>`backup_recovery_point_encrypted`<br>`backup_vaults_lock_enabled`<br>`rds_instance_backup_enabled`<br>`rds_instance_protected_by_backup_plan`<br>`dynamodb_tables_pitr_enabled`<br>`efs_have_backup_enabled`<br>`ec2_ebs_volume_protected_by_backup_plan` |
-| CO 5.2 | Archival Requirements | Advanced | yes | partial | `s3_bucket_lifecycle_enabled`<br>`s3_bucket_object_lock` |
-| CO 6.1 | Logging and Monitoring Procedures | Advanced | yes | partial | `cloudtrail_multi_region_enabled`<br>`cloudtrail_multi_region_enabled_logging_management_events`<br>`cloudtrail_log_file_validation_enabled`<br>`cloudtrail_kms_encryption_enabled`<br>`cloudtrail_logs_s3_bucket_is_not_publicly_accessible`<br>`cloudtrail_cloudwatch_logging_enabled`<br>`vpc_flow_logs_enabled`<br>`s3_bucket_server_access_logging_enabled`<br>`apigateway_restapi_logging_enabled`<br>`wafv2_webacl_logging_enabled`<br>`cloudwatch_log_metric_filter_unauthorized_api_calls`<br>`cloudwatch_log_metric_filter_authentication_failures`<br>`cloudwatch_log_metric_filter_root_usage`<br>`cloudwatch_log_metric_filter_sign_in_without_mfa` |
+| CO 5.1 | Backup Management | Basic | yes | partial | `backup_plans_exist`<br>`backup_vaults_exist`<br>`backup_vaults_encrypted`<br>`backup_recovery_point_encrypted`<br>`backup_vaults_lock_enabled`<br>`rds_instance_backup_enabled`<br>`dynamodb_tables_pitr_enabled`<br>`efs_have_backup_enabled` |
+| CO 5.2 | Archival Requirements | Advanced | yes | manual | none (manual) |
+| CO 6.1 | Logging and Monitoring Procedures | Advanced | yes | partial | `cloudtrail_multi_region_enabled`<br>`cloudtrail_multi_region_enabled_logging_management_events`<br>`cloudtrail_log_file_validation_enabled`<br>`cloudtrail_kms_encryption_enabled`<br>`cloudtrail_logs_s3_bucket_is_not_publicly_accessible`<br>`cloudtrail_cloudwatch_logging_enabled`<br>`vpc_flow_logs_enabled`<br>`apigateway_restapi_logging_enabled`<br>`wafv2_webacl_logging_enabled`<br>`cloudwatch_log_metric_filter_unauthorized_api_calls`<br>`cloudwatch_log_metric_filter_authentication_failures`<br>`cloudwatch_log_metric_filter_root_usage`<br>`cloudwatch_log_metric_filter_sign_in_without_mfa` |
 | CO 6.2 | Preservation of Log Information | Advanced |  | partial | `cloudtrail_cloudwatch_logging_enabled`<br>`cloudwatch_log_group_retention_policy_specific_days_enabled`<br>`cloudwatch_log_group_kms_encryption_enabled`<br>`cloudwatch_log_group_not_publicly_accessible`<br>`securityhub_enabled` |
 | CO 6.3 | Clock Synchronization | Basic |  | manual | none (manual) |
-| CO 6.4 | Information Leakage | Transitional | yes | partial | `macie_is_enabled`<br>`macie_automated_sensitive_data_discovery_enabled`<br>`s3_account_level_public_access_blocks`<br>`cloudwatch_log_group_data_protection_policy_configured` |
+| CO 6.4 | Information Leakage | Transitional | yes | partial | `macie_is_enabled`<br>`macie_automated_sensitive_data_discovery_enabled`<br>`s3_account_level_public_access_blocks` |
 | CO 7.1 | Technical Vulnerability Assessment and Penetration Testing | Advanced | yes | partial | `inspector2_is_enabled`<br>`inspector2_active_findings_within_max_age`<br>`ecr_registry_scan_images_on_push_enabled` |
 | CO 7.2 | Security of Assessment Data | Advanced | yes | manual | none (manual) |
-| CO 8.1 | Patch Management Procedure | Basic | yes | partial | `ssm_managed_compliant_patching`<br>`ec2_instance_managed_by_ssm`<br>`awslambda_function_using_supported_runtimes`<br>`rds_instance_deprecated_engine_version`<br>`eks_cluster_uses_a_supported_version`<br>`rds_instance_minor_version_upgrade_enabled` |
+| CO 8.1 | Patch Management Procedure | Basic | yes | partial | `ssm_managed_compliant_patching`<br>`ec2_instance_managed_by_ssm`<br>`awslambda_function_using_supported_runtimes`<br>`rds_instance_deprecated_engine_version`<br>`eks_cluster_uses_a_supported_version` |
 | CO 8.2 | Tracking of Patches | Advanced |  | partial | `ssm_managed_compliant_patching`<br>`ec2_instance_managed_by_ssm` |
 | CO 9.1 | Information Exchange Procedures | Transitional |  | manual | none (manual) |
-| CO 9.2 | Secure Practices for Information Exchange | Basic | yes | partial (guardrail) | `organizations_scp_check_deny_regions`<br>`s3_bucket_secure_transport_policy` |
+| CO 9.2 | Secure Practices for Information Exchange | Basic | yes | partial (guardrail) | `organizations_scp_denies_regions_outside_allowlist` (pack check)<br>`s3_bucket_secure_transport_policy` |
 | CO 9.3 | Information Exchange Agreements | Basic | yes | manual | none (manual) |
 | CO 9.4 | Physical Media in Transit | Basic | yes | manual | none (manual) |
 | CO 9.5 | Restrict usage of Public Domain Email | Basic | yes | manual | none (manual) |
 | CO 9.6 | Electronic Messaging Protection | Transitional |  | manual | none (manual) |
-| CO 9.7 | Secure Transfer across Business Information System | Advanced | yes | partial | `elbv2_ssl_listeners`<br>`elbv2_insecure_ssl_ciphers`<br>`elb_ssl_listeners`<br>`elb_insecure_ssl_ciphers`<br>`cloudfront_distributions_https_enabled`<br>`rds_instance_transport_encrypted`<br>`sns_subscription_not_using_http_endpoints`<br>`dms_endpoint_ssl_enabled`<br>`kafka_cluster_in_transit_encryption_enabled`<br>`elasticache_redis_cluster_in_transit_encryption_enabled`<br>`opensearch_service_domains_node_to_node_encryption_enabled` |
+| CO 9.7 | Secure Transfer across Business Information System | Advanced | yes | partial | `elbv2_ssl_listeners`<br>`elbv2_insecure_ssl_ciphers`<br>`elb_ssl_listeners`<br>`elb_insecure_ssl_ciphers`<br>`cloudfront_distributions_https_enabled`<br>`rds_instance_transport_encrypted`<br>`sns_subscription_not_using_http_endpoints`<br>`dms_endpoint_ssl_enabled`<br>`kafka_cluster_in_transit_encryption_enabled`<br>`elasticache_redis_cluster_in_transit_encryption_enabled`<br>`opensearch_service_domains_node_to_node_encryption_enabled`<br>`redshift_cluster_in_transit_encryption_enabled`<br>`transfer_server_in_transit_encryption_enabled` |
 | CO 10.1 | Security of Electronic Commerce Services | Transitional | yes | partial | `elbv2_ssl_listeners`<br>`elbv2_insecure_ssl_ciphers`<br>`cloudfront_distributions_https_enabled`<br>`cloudfront_distributions_using_deprecated_ssl_protocols` |
 | CO 10.2 | Online Transaction | Transitional | yes | partial | `elbv2_ssl_listeners`<br>`elbv2_insecure_ssl_ciphers`<br>`cloudfront_distributions_https_enabled` |
 | CO 10.3 | Publicly Available Information | Advanced |  | partial | `s3_account_level_public_access_blocks`<br>`s3_bucket_public_access`<br>`s3_bucket_policy_public_write_access`<br>`s3_bucket_public_write_acl`<br>`ec2_ami_public`<br>`ec2_ebs_public_snapshot`<br>`rds_snapshots_public_access` |
 | CO 11.1 | Connectivity to Information Sharing Platforms | Advanced |  | manual | none (manual) |
 | CO 12.1 | Network Controls | Basic | yes | partial | `ec2_instance_port_ftp_exposed_to_internet`<br>`ec2_instance_port_telnet_exposed_to_internet`<br>`ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_telnet_23`<br>`ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports`<br>`ec2_securitygroup_allow_ingress_from_internet_to_all_ports`<br>`guardduty_is_enabled` |
-| CO 12.2 | Segregation in Networks | Transitional |  | partial | `vpc_subnet_separate_private_public`<br>`ec2_securitygroup_default_restrict_traffic`<br>`vpc_peering_routing_tables_with_least_privilege`<br>`ec2_transitgateway_auto_accept_vpc_attachments` |
+| CO 12.2 | Segregation in Networks | Transitional |  | partial | `ec2_securitygroup_default_restrict_traffic`<br>`vpc_peering_routing_tables_with_least_privilege`<br>`ec2_transitgateway_auto_accept_vpc_attachments` |
 | CO 12.3 | Security of Wireless Networks | Basic |  | manual | none (manual) |
 
 **CO 1.1 Communication and Operation Management Policy.** Keep an approved operations and communications policy covering duties, configuration, change, capacity, malware, backup, network, logging and patching.
@@ -435,15 +435,15 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 5.1 Backup Management.** Back up essential systems and data, protect the backups, keep them apart from the live environment and test restores.
 
-*Why:* AWS Backup checks show plans and vaults exist and that backups are encrypted; Vault Lock keeps backups from being deleted or changed from the live environment. Service checks show databases, tables, file systems and volumes are actually backed up. Restore testing and recovery objectives are manual.
+*Why:* AWS Backup checks show backup plans and vaults exist and that backups are encrypted; Vault Lock keeps backups from being deleted or changed from the live environment. Database, table and file-system checks show those stores are actually backed up. Checks that require every volume and database to be in an AWS Backup plan are left out: ADHICS asks for essential systems, and native backups also count. Restore testing and recovery objectives are manual.
 
 **CO 5.2 Archival Requirements.** Define retention and archival rules, preserve archived data and destroy it once retention ends, keeping records.
 
-*Why:* S3 lifecycle rules automate archival and expiry; Object Lock preserves archived objects unchanged for a set period. The retention schedule and destruction records are manual.
+*Why:* Retention and archival apply to the data sets the entity chooses. Prowler's lifecycle and Object Lock checks flag every bucket, so their failure would not mean an ADHICS gap; use them on archive buckets if helpful. The retention schedule, archival and destruction records are manual.
 
 **CO 6.1 Logging and Monitoring Procedures.** Log activity on all critical systems, monitor it in real time or regularly, alert on defined events and protect logs from tampering.
 
-*Why:* CloudTrail, VPC flow logs, S3 access logs, API Gateway and WAF logging show the cloud generates logs. Log file validation, KMS encryption and a private trail bucket protect them from tampering. Delivery to CloudWatch with alarms on unauthorised calls, failed logins, root use and sign-in without MFA shows alerting. Review frequency and response roles are manual.
+*Why:* CloudTrail, VPC flow logs, API Gateway and WAF logging show the cloud generates activity logs. Log file validation, KMS encryption and a private trail bucket protect them from tampering. Delivery to CloudWatch with alarms on unauthorised calls, failed logins, root use and sign-in without MFA shows alerting. S3 access logging is left out because Prowler requires it on every bucket. Review frequency and response roles are manual.
 
 **CO 6.2 Preservation of Log Information.** Keep logs in a protected central system run by people outside operations, correlate them for threats and retain them as required.
 
@@ -455,7 +455,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 6.4 Information Leakage.** Use data leakage prevention to stop health information leaving systems, networks and devices.
 
-*Why:* Macie finds sensitive data in S3, account-level Block Public Access stops buckets from being made public, and CloudWatch Logs data protection policies mask sensitive data in logs. Endpoint and email DLP are manual.
+*Why:* Macie finds sensitive data in S3 and account-level Block Public Access stops buckets from being made public. The log-group data protection check is left out because it requires a policy on every log group. Endpoint, email and network data leakage prevention are manual.
 
 **CO 7.1 Technical Vulnerability Assessment and Penetration Testing.** Run yearly independent vulnerability assessments and penetration tests, test changes before release and track fixes to agreed deadlines.
 
@@ -467,7 +467,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 8.1 Patch Management Procedure.** Patch systems and devices promptly from trusted sources, test patches first, retire obsolete technology and verify patch status.
 
-*Why:* Systems Manager shows instances are managed and compliant with their patch baseline; runtime and engine version checks show no obsolete Lambda runtimes, database engines or Kubernetes versions; minor upgrades apply automatically to databases. Device firmware and staged roll-out are manual.
+*Why:* Systems Manager shows instances are managed and compliant with their patch baseline; runtime and engine version checks show no obsolete Lambda runtimes, database engines or Kubernetes versions. Automatic minor upgrades for databases are left out: ADHICS asks for patches to be tested on a subset first, so turning them off can be the compliant choice. Device firmware and staged roll-out are manual.
 
 **CO 8.2 Tracking of Patches.** Track patches and updates with a dedicated mechanism.
 
@@ -479,7 +479,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 9.2 Secure Practices for Information Exchange.** Exchange health information securely: no email to third parties, connect to Malaffi, keep data in the UAE and encrypt critical transfers.
 
-*Why:* The region policy check, with this pack's guardrail forcing the allowed regions to exactly the UAE region, shows the organisation blocks AWS use outside the UAE. Note the check passes when the policy includes the configured region, so confirm the policy denies every other region. Secure-transport bucket policies refuse unencrypted transfers. Email practice and Malaffi integration are manual.
+*Why:* The pack's region check passes only when a service control policy attached to the organization root denies every region except exactly the configured list, and the guardrail requires that list to be me-central-1, so AWS use outside the UAE is blocked. Secure-transport bucket policies refuse unencrypted transfers. Email practice, Malaffi integration and remote support from abroad are manual.
 
 **CO 9.3 Information Exchange Agreements.** Agree exchange terms with external parties before sharing: security requirements, roles, NDAs, incident notice and right to audit.
 
@@ -499,7 +499,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 9.7 Secure Transfer across Business Information System.** Protect every integration between business systems, EMR and medical devices with encryption, secure protocols or dedicated links.
 
-*Why:* Load balancer, CloudFront, database, messaging, migration, streaming, cache and search checks show integrations inside AWS use TLS with secure policies. Device-side encryption and the inventory of integration points are manual.
+*Why:* Load balancer, CloudFront, database, data-warehouse, file-transfer, messaging, migration, streaming, cache and search checks show integrations inside AWS require TLS with secure policies, and that file transfer servers do not offer plain FTP. Device-side encryption and the inventory of integration points are manual.
 
 **CO 10.1 Security of Electronic Commerce Services.** Protect online services that run over public networks against fraud, disclosure and tampering, with agreed partner security terms.
 
@@ -523,7 +523,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CO 12.2 Segregation in Networks.** Segregate networks by criticality into controlled zones, separating medical-device networks from corporate ones.
 
-*Why:* Separate public and private subnets, a closed default security group, least-privilege peering routes and no automatic Transit Gateway attachments show cloud networks are segmented with controlled paths. On-premises device networks are manual.
+*Why:* A closed default security group, least-privilege peering routes and no automatic Transit Gateway attachments show cloud networks are segmented with controlled paths between them. On-premises and medical-device networks are manual.
 
 **CO 12.3 Security of Wireless Networks.** Protect wireless networks with site surveys, strong authentication and encryption, and isolate guest access.
 
@@ -536,7 +536,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | DP 1.1 | Data Privacy Policy | Basic | yes | manual | none (manual) |
 | DP 1.2 | Consent Collection | Basic | yes | manual | none (manual) |
 | DP 1.3 | Lawful, Fair and Transparent Processing Procedures | Transitional | yes | manual | none (manual) |
-| DP 1.4 | Technical and organizational measures | Basic | yes | partial (guardrail) | `organizations_scp_check_deny_regions`<br>`s3_account_level_public_access_blocks`<br>`s3_bucket_public_access`<br>`rds_instance_no_public_access`<br>`rds_snapshots_public_access`<br>`ec2_ebs_public_snapshot` |
+| DP 1.4 | Technical and organizational measures | Basic | yes | partial (guardrail) | `organizations_scp_denies_regions_outside_allowlist` (pack check)<br>`s3_account_level_public_access_blocks`<br>`s3_bucket_public_access`<br>`rds_instance_no_public_access`<br>`rds_snapshots_public_access`<br>`ec2_ebs_public_snapshot` |
 | DP 1.5 | Data Processing Inventory and Data Privacy Impact Assessment (DPIA) | Advanced |  | partial | `macie_automated_sensitive_data_discovery_enabled` |
 | DP 1.6 | Data Processors security | Basic | yes | manual | none (manual) |
 | DP 1.7 | Data Breach Management | Basic | yes | partial | `guardduty_is_enabled` |
@@ -557,7 +557,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **DP 1.4 Technical and organizational measures.** Protect personal and health data with technical and organisational measures, keep it inside the UAE and limit access to people with a care need.
 
-*Why:* The region policy check, guarded to the UAE region only, supports keeping data in the UAE (confirm the policy denies every other region). Public-access checks show stores holding health data are not exposed. Access limited to people in the UAE or licensed by DoH, and need-based access, are manual.
+*Why:* The pack's region check, guarded to me-central-1, shows the organization denies AWS use outside the UAE. Public-access checks show stores holding health data are not exposed. Access limited to people in the UAE or licensed by DoH, and need-based access, are manual.
 
 **DP 1.5 Data Processing Inventory and Data Privacy Impact Assessment (DPIA).** Keep an inventory of personal and health data processing and run a privacy impact assessment before high-risk processing.
 
@@ -584,7 +584,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | ID | Control | Category | SP | Coverage | Prowler checks |
 |---|---|---|:-:|---|---|
 | CS 1.1 | Cloud Security Policy | Basic |  | manual | none (manual) |
-| CS 1.2 | Cloud Security Controls | Transitional | yes | partial (guardrail) | `organizations_scp_check_deny_regions`<br>`kms_cmk_not_multi_region`<br>`kms_cmk_are_used`<br>`kms_cmk_rotation_enabled`<br>`s3_bucket_kms_encryption`<br>`rds_instance_storage_encrypted`<br>`ec2_ebs_default_encryption`<br>`dynamodb_tables_kms_cmk_encryption_enabled`<br>`backup_vaults_encrypted`<br>`s3_bucket_secure_transport_policy`<br>`elbv2_insecure_ssl_ciphers`<br>`cloudtrail_multi_region_enabled`<br>`securityhub_enabled`<br>`inspector2_is_enabled`<br>`backup_plans_exist` |
+| CS 1.2 | Cloud Security Controls | Transitional | yes | partial (guardrail) | `organizations_scp_denies_regions_outside_allowlist` (pack check)<br>`kms_cmk_rotation_enabled`<br>`s3_bucket_kms_encryption`<br>`rds_instance_storage_encrypted`<br>`ec2_ebs_default_encryption`<br>`dynamodb_tables_kms_cmk_encryption_enabled`<br>`backup_vaults_encrypted`<br>`elbv2_insecure_ssl_ciphers`<br>`cloudtrail_multi_region_enabled`<br>`securityhub_enabled`<br>`inspector2_is_enabled`<br>`backup_plans_exist`<br>`ec2_ebs_volume_encryption`<br>`ec2_ebs_snapshots_encrypted`<br>`rds_cluster_storage_encrypted`<br>`rds_snapshots_encrypted`<br>`efs_encryption_at_rest_enabled`<br>`sns_topics_kms_encryption_at_rest_enabled`<br>`opensearch_service_domains_encryption_at_rest_enabled`<br>`elasticache_redis_cluster_rest_encryption_enabled`<br>`redshift_cluster_encrypted_at_rest`<br>`documentdb_cluster_storage_encrypted`<br>`kinesis_stream_encrypted_at_rest`<br>`workspaces_volume_encryption_enabled`<br>`s3_bucket_secure_transport_policy` |
 
 **CS 1.1 Cloud Security Policy.** Keep an approved cloud security policy covering provider selection, security requirements, agreements, roles and data exit.
 
@@ -592,7 +592,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **CS 1.2 Cloud Security Controls.** Host cloud workloads and backups only in the UAE, block remote support from abroad, encrypt all data with entity-controlled keys and test the controls.
 
-*Why:* Residency: the region policy check, with this pack's guardrail requiring the allowed regions to be exactly me-central-1, shows AWS use is restricted to the UAE; single-region keys avoid copying key material abroad. The check passes when the policy includes the configured region, so confirm it denies all others; global services such as IAM sit outside regions. Encryption: customer-managed KMS keys, encrypted storage and TLS-only transfers. Standard KMS keys still live in AWS hardware, so meeting 'the provider does not store the keys' needs imported key material or an external key store, which a scan only partly shows. Logging, misconfiguration and vulnerability scanning and backup cover item 13. Multi-tenant isolation contracts, remote support and independent testing are manual.
+*Why:* Residency: the pack's region check passes only when an SCP attached to the organization root denies every region except exactly the configured list, and the guardrail requires that list to be me-central-1. Global services such as IAM sit outside regions and need separate review. Encryption: storage, database, messaging and search checks show data is encrypted at rest, and TLS-only policies cover transit. Key custody is only partly evidenced: the KMS checks accept AWS-managed keys, and meeting 'the provider does not supply or hold the keys' needs customer-managed keys with imported material or an external key store, which no check can tell apart. Logging, misconfiguration and vulnerability scanning and backup cover item 13. Multi-tenant isolation, remote support and independent testing are manual.
 
 ### TP Third Party Security
 
@@ -628,7 +628,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | SA 2.2 | Developer Training | Advanced |  | manual | none (manual) |
 | SA 2.3 | Correct Processing in Applications | Transitional | yes | manual | none (manual) |
 | SA 2.4 | Off-line Processing Capabilities | Transitional | yes | manual | none (manual) |
-| SA 3.1 | Cryptography and Key Management | Transitional | yes | partial | `kms_cmk_rotation_enabled`<br>`kms_cmk_not_deleted_unintentionally`<br>`iam_policy_no_full_access_to_kms`<br>`iam_inline_policy_no_full_access_to_kms`<br>`cloudwatch_log_metric_filter_disable_or_scheduled_deletion_of_kms_cmk`<br>`ec2_ebs_default_encryption`<br>`s3_bucket_kms_encryption`<br>`rds_instance_storage_encrypted`<br>`efs_encryption_at_rest_enabled`<br>`s3_bucket_secure_transport_policy`<br>`rds_instance_transport_encrypted` |
+| SA 3.1 | Cryptography and Key Management | Transitional | yes | partial | `kms_cmk_rotation_enabled`<br>`kms_cmk_not_deleted_unintentionally`<br>`iam_policy_no_full_access_to_kms`<br>`iam_inline_policy_no_full_access_to_kms`<br>`cloudwatch_log_metric_filter_disable_or_scheduled_deletion_of_kms_cmk`<br>`ec2_ebs_default_encryption`<br>`rds_instance_storage_encrypted`<br>`efs_encryption_at_rest_enabled`<br>`s3_bucket_secure_transport_policy`<br>`rds_instance_transport_encrypted`<br>`ec2_ebs_volume_encryption`<br>`ec2_ebs_snapshots_encrypted`<br>`rds_cluster_storage_encrypted`<br>`rds_snapshots_encrypted`<br>`dynamodb_tables_kms_cmk_encryption_enabled`<br>`sns_topics_kms_encryption_at_rest_enabled`<br>`opensearch_service_domains_encryption_at_rest_enabled`<br>`elasticache_redis_cluster_rest_encryption_enabled`<br>`redshift_cluster_encrypted_at_rest`<br>`documentdb_cluster_storage_encrypted`<br>`kinesis_stream_encrypted_at_rest`<br>`workspaces_volume_encryption_enabled`<br>`redshift_cluster_in_transit_encryption_enabled`<br>`transfer_server_in_transit_encryption_enabled` |
 | SA 4.1 | Control of Operational Software | Transitional | yes | manual | none (manual) |
 | SA 4.2 | Protection of System Test Data and Source Code | Transitional | yes | manual | none (manual) |
 | SA 5.1 | Outsourced Software Development | Transitional | yes | manual | none (manual) |
@@ -659,7 +659,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **SA 3.1 Cryptography and Key Management.** Encrypt information at rest and in transit and manage keys through their whole lifecycle with defined strength and storage standards.
 
-*Why:* Rotation, protection against accidental deletion, no blanket kms:* rights and alarms on key disabling or deletion cover key lifecycle management. Storage and transport checks show encryption at rest and in transit. Key strength and storage standards are manual.
+*Why:* Rotation, protection against accidental deletion, no blanket kms:* rights and alarms on key disabling or deletion cover key lifecycle management. Storage, database, messaging and search checks show data is encrypted at rest; TLS checks and no plain FTP cover data in transit. The S3 KMS check is left out here because S3's default encryption is already encryption at rest. Key strength and storage standards are manual.
 
 **SA 4.1 Control of Operational Software.** Control software installation on production systems: authorised staff only, licensed software, an approved list and change approval.
 
@@ -694,11 +694,11 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | ID | Control | Category | SP | Coverage | Prowler checks |
 |---|---|---|:-:|---|---|
 | IM 1.1 | Information Security Incident Management Policy | Basic |  | manual | none (manual) |
-| IM 2.1 | Incident Response Procedure | Basic | yes | partial | `guardduty_is_enabled`<br>`securityhub_enabled`<br>`ssmincidents_enabled_with_plans`<br>`account_security_contact_information_is_registered` |
+| IM 2.1 | Incident Response Procedure | Basic | yes | partial | `guardduty_is_enabled`<br>`securityhub_enabled` |
 | IM 2.2 | Computer Security Incident Response Team | Advanced |  | manual | none (manual) |
 | IM 2.3 | Incident Classification | Transitional |  | manual | none (manual) |
 | IM 2.4 | Incident Response Testing | Transitional |  | manual | none (manual) |
-| IM 2.5 | Incident Records | Transitional |  | partial | `cloudtrail_log_file_validation_enabled`<br>`s3_bucket_object_lock`<br>`cloudwatch_log_group_retention_policy_specific_days_enabled` |
+| IM 2.5 | Incident Records | Transitional |  | partial | `cloudtrail_log_file_validation_enabled`<br>`cloudwatch_log_group_retention_policy_specific_days_enabled` |
 | IM 3.1 | Situational Awareness | Advanced |  | manual | none (manual) |
 
 **IM 1.1 Information Security Incident Management Policy.** Keep an approved incident management policy covering identification, response, notification, containment and lessons learned.
@@ -707,7 +707,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **IM 2.1 Incident Response Procedure.** Run incident procedures with clear roles and channels, assess alerts, inform the Abu Dhabi Health SOC and escalate as required.
 
-*Why:* GuardDuty and Security Hub produce and gather the alerts to assess; Incident Manager response plans support a defined procedure; a registered security contact gives AWS a channel to reach the team. Notifying the Health SOC and escalation are manual.
+*Why:* GuardDuty and Security Hub produce and gather the alerts the procedure starts from. Prowler's Incident Manager check is left out (a specific product, not an ADHICS requirement), as is its security-contact check, which always returns MANUAL. Procedures, roles, notifying the Abu Dhabi Health SOC and escalation are manual.
 
 **IM 2.2 Computer Security Incident Response Team.** Set up a funded, trained incident response team that coordinates nationally, performs forensics and learns from incidents.
 
@@ -723,7 +723,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **IM 2.5 Incident Records.** Preserve incident evidence with chain of custody, assess damage, analyse after the incident and keep the records.
 
-*Why:* Log file validation proves audit logs were not altered, Object Lock keeps evidence unchanged, and log retention keeps records for the configured period. Evidence procedures and post-incident analysis are manual.
+*Why:* Log file validation proves audit logs were not altered, and log retention keeps records for the configured period. Object Lock is left out because Prowler requires it on every bucket. Evidence procedures, chain of custody and post-incident analysis are manual.
 
 **IM 3.1 Situational Awareness.** Build situational awareness by sharing relevant threat information internally and with the healthcare sector.
 
@@ -736,7 +736,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | SC 1.1 | Information Systems Continuity Management Policy | Advanced |  | manual | none (manual) |
 | SC 2.1 | Business Impact Analysis | Advanced | yes | manual | none (manual) |
 | SC 2.2 | Developing Information Systems Continuity Plans | Advanced | yes | partial | `rds_instance_multi_az`<br>`rds_cluster_multi_az`<br>`elbv2_is_in_multiple_az`<br>`autoscaling_group_multiple_az`<br>`efs_multi_az_enabled` |
-| SC 2.3 | Testing, Maintaining and Reassessing Plans | Advanced |  | partial | `drs_job_exist` |
+| SC 2.3 | Testing, Maintaining and Reassessing Plans | Advanced |  | manual | none (manual) |
 
 **SC 1.1 Information Systems Continuity Management Policy.** Keep an approved continuity policy for information systems and devices, including security during disruption and plan testing.
 
@@ -752,4 +752,4 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 
 **SC 2.3 Testing, Maintaining and Reassessing Plans.** Test continuity plans on a schedule, including failover, record lessons and update plans when things change.
 
-*Why:* An AWS Elastic Disaster Recovery job shows recovery has been run, for example as a drill. The test schedule, results and plan updates are manual.
+*Why:* Continuity tests can be run with AWS Elastic Disaster Recovery, AWS Backup restore tests or the entity's own failover drills, so no single check can show they happen. The test schedule, results and plan updates are manual.
