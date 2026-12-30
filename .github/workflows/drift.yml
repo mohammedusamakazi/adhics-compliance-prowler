@@ -33,6 +33,8 @@ jobs:
         working-directory: prowler-src
         run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
       - name: Checks added or removed since the pinned snapshot (information only)
+        # Runs even when the validator fails: that is exactly when the diff is needed.
+        if: ${{ !cancelled() }}
         run: |
           python scripts/snapshot_checks.py prowler-src master --output "$RUNNER_TEMP/master.txt"
           diff <(grep -v '^#' data/prowler-aws-checks-5.55.0.txt) <(grep -v '^#' "$RUNNER_TEMP/master.txt") \

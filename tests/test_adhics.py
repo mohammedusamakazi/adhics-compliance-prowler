@@ -20,9 +20,9 @@ build = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = build
 spec.loader.exec_module(build)
 
-framework = yaml.safe_load((PACK / "framework.yaml").read_text())
-controls = yaml.safe_load((PACK / "controls.yaml").read_text())
-generated = json.loads((REPO / framework["outputs"]["json"]).read_text())
+framework = yaml.safe_load((PACK / "framework.yaml").read_text(encoding="utf-8"))
+controls = yaml.safe_load((PACK / "controls.yaml").read_text(encoding="utf-8"))
+generated = json.loads((REPO / framework["outputs"]["json"]).read_text(encoding="utf-8"))
 
 
 def test_mapping_is_valid():
@@ -31,11 +31,11 @@ def test_mapping_is_valid():
 
 
 def test_generated_json_is_current():
-    assert (REPO / framework["outputs"]["json"]).read_text() == build.render_json(build.to_prowler(framework, controls))
+    assert (REPO / framework["outputs"]["json"]).read_text(encoding="utf-8") == build.render_json(build.to_prowler(framework, controls))
 
 
 def test_generated_report_is_current():
-    assert (REPO / framework["outputs"]["coverage_report"]).read_text() == build.coverage_report(framework, controls)
+    assert (REPO / framework["outputs"]["coverage_report"]).read_text(encoding="utf-8") == build.coverage_report(framework, controls)
 
 
 def test_every_region_check_has_both_uae_guardrails():
@@ -67,14 +67,21 @@ def test_no_requirement_claims_full_coverage():
 
 
 def test_example_config_matches_the_guardrail():
-    config = yaml.safe_load((REPO / "examples" / "prowler-config-uae.yaml").read_text())
+    config = yaml.safe_load((REPO / "examples" / "prowler-config-uae.yaml").read_text(encoding="utf-8"))
     assert config["aws"]["organizations_enabled_regions"] == UAE_REGIONS
 
 
 def test_example_policy_denies_every_region_but_the_uae():
     """The shape organizations_scp_check_deny_regions accepts: Deny + StringNotEquals aws:RequestedRegion."""
-    policy = json.loads((REPO / "examples" / "scp-deny-outside-uae.json").read_text())
+    policy = json.loads((REPO / "examples" / "scp-deny-outside-uae.json").read_text(encoding="utf-8"))
     deny = [s for s in policy["Statement"] if s["Effect"] == "Deny"]
     assert deny
     regions = deny[0]["Condition"]["StringNotEquals"]["aws:RequestedRegion"]
     assert sorted(regions) == UAE_REGIONS
+
+
+def test_example_policy_lets_the_audit_role_scan_every_region():
+    """Without this exemption the scan itself is denied outside the UAE and misses data stored there."""
+    policy = json.loads((REPO / "examples" / "scp-deny-outside-uae.json").read_text(encoding="utf-8"))
+    exempt = policy["Statement"][0]["Condition"]["ArnNotLike"]["aws:PrincipalARN"]
+    assert any(arn.endswith(":role/adhics-audit") for arn in exempt)

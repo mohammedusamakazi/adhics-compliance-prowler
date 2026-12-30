@@ -5,25 +5,61 @@
       "Sid": "DenyAllOutsideUAE",
       "Effect": "Deny",
       "NotAction": [
-        "account:*",
+        "a4b:*",
+        "acm:*",
+        "aws-marketplace-management:*",
+        "aws-marketplace:*",
         "aws-portal:*",
         "budgets:*",
         "ce:*",
+        "chime:*",
         "cloudfront:*",
+        "config:*",
         "cur:*",
+        "directconnect:*",
+        "ec2:DescribeRegions",
+        "ec2:DescribeTransitGateways",
+        "ec2:DescribeVpnGateways",
+        "fms:*",
         "globalaccelerator:*",
         "health:*",
         "iam:*",
+        "importexport:*",
+        "kms:*",
+        "mobileanalytics:*",
+        "networkmanager:*",
         "organizations:*",
+        "pricing:*",
         "route53:*",
         "route53domains:*",
+        "route53-recovery-cluster:*",
+        "route53-recovery-control-config:*",
+        "route53-recovery-readiness:*",
+        "s3:GetAccountPublic*",
+        "s3:ListAllMyBuckets",
+        "s3:ListMultiRegionAccessPoints",
+        "s3:PutAccountPublic*",
+        "shield:*",
         "sts:*",
-        "support:*"
+        "support:*",
+        "trustedadvisor:*",
+        "waf-regional:*",
+        "waf:*",
+        "wafv2:*",
+        "wellarchitected:*"
       ],
       "Resource": "*",
       "Condition": {
         "StringNotEquals": {
-          "aws:RequestedRegion": ["me-central-1"]
+          "aws:RequestedRegion": [
+            "me-central-1"
+          ]
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/adhics-audit",
+            "arn:aws:iam::*:role/break-glass"
+          ]
         }
       }
     }

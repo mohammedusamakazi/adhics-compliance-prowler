@@ -12,6 +12,11 @@ aws:
   organizations_enabled_regions:
     - me-central-1
 
+  # Mute failures such as "GuardDuty is not enabled" in regions other than the default one. The default
+  # region is your AWS profile's region: set it to me-central-1. Muted rows stay in the CSV (MUTED column),
+  # so nothing is hidden from an auditor. Applies to GuardDuty, Security Hub, Config, Access Analyzer, DRS.
+  mute_non_default_regions: true
+
   # Entity-defined periods. ADHICS leaves these to the entity: set them to your own policy values.
   max_unused_access_keys_days: 45       # AC 2.1, HR 4.3: disable access keys unused this long
   max_console_access_days: 45           # AC 2.1, HR 4.3: disable console passwords unused this long
