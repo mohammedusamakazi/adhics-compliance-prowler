@@ -20,7 +20,8 @@ The standard itself is not stored in this repository.
 | Field | Source |
 |---|---|
 | Control ID, title, parent control, domain | The standard's Appendix 2 (summary of controls) |
-| Category (Basic, Transitional, Advanced), Service Provider tag, UAE IA reference | Appendix 2 |
+| Category (Basic, Transitional, Advanced) | Each control's entry in the body of the standard (see [below](#categories-where-the-standard-disagrees-with-itself)) |
+| Service Provider tag, UAE IA reference | Appendix 2 |
 | Summary | **Written for this project.** One sentence, at most 35 words, checked by the build |
 | Coverage, checks, guardrails, rationale | **This project's analysis** |
 
@@ -43,13 +44,19 @@ organisations that comply, and a compliance report that cries wolf gets ignored.
 | `iam_password_policy_reuse_24` | History of 3 passwords | **Not linked**: far stricter than ADHICS |
 | `iam_password_policy_expires_passwords_within_90_days_or_less` | Change passwords periodically, period not fixed | **Not linked**: ADHICS sets no number |
 | `iam_user_accesskey_unused`, `iam_user_console_access_unused` | Disable accounts after an inactivity period the entity defines (AC 2.1) | **Linked**: the period is a Prowler setting, so you set your own |
+| `vpc_subnet_separate_private_public` | Keep internal systems off the internet (AC 5.4) | **Not linked**: it fails a VPC with only private subnets, the safest layout |
+| `s3_bucket_object_lock`, `s3_bucket_lifecycle_enabled` | Retain the records the entity chooses (CO 5.2) | **Not linked**: they fail every bucket without the feature, not just archives |
+| `iam_aws_attached_policy_no_administrative_privileges` | Control privileged access (AC 2.2) | **Not linked**: ADHICS allows administrator accounts for administrative work |
+| `sqs_queues_server_side_encryption_enabled` | Encrypt data at rest | **Not linked**: it fails queues encrypted with SQS-managed keys |
+| `ec2_ebs_volume_encryption`, `rds_cluster_storage_encrypted` and other at-rest checks | Encrypt data at rest (CS 1.2, SA 3.1) | **Linked**: they fail only on data that is not encrypted |
+| `organizations_scp_check_deny_regions` (built in) | Host in the UAE (CS 1.2) | **Replaced** by the pack's own strict check: the built-in one passes policies that also allow other regions, or are not attached ([ADR 0010](adr/0010-ship-a-strict-region-check.md)) |
 
 ## Coverage values
 
 | Value | Rule | Count |
 |---|---|---:|
-| `partial` | At least one linked check; the rationale says what stays manual | 42 |
-| `manual` | No linked checks; the rationale says why AWS configuration cannot evidence it | 89 |
+| `partial` | At least one linked check; the rationale says what stays manual | 40 |
+| `manual` | No linked checks; the rationale says why AWS configuration cannot evidence it | 91 |
 
 There is no `full`. Every ADHICS control asks for something a scan cannot see: an approved policy, a
 named owner, a review, a record. See [ADR 0004](adr/0004-partial-or-manual-never-full.md).
@@ -76,9 +83,11 @@ set.
 
 ## Known limits
 
-1. **Region-policy check.** `organizations_scp_check_deny_regions` passes when a service control policy
-   denies requests outside the regions you list. It does not prove that the policy blocks every other
-   region in every statement or for every principal. Review the policy once by hand.
+1. **Region-policy check.** The pack's `organizations_scp_denies_regions_outside_allowlist` passes only
+   when a policy attached to the organization root denies every action outside exactly the regions you
+   list. Real policies exempt global services (`NotAction`) and audit roles (a principal condition); the
+   check passes them and lists the exemptions in its message, so review those once by hand. It needs
+   credentials that can read service control policies, otherwise it reports MANUAL.
 2. **Global services.** IAM, CloudFront, Route 53 and similar services have no region; region policies
    exempt them. Their data handling needs separate review.
 3. **Key custody (CS 1.2).** ADHICS says the cloud provider must not supply, store or control the
@@ -92,12 +101,14 @@ set.
 6. **Region of resources versus region of data.** Checks find resources by region. Data copied out by an
    application, or support staff abroad, are not visible to a configuration scan (CO 9.2, DP 1.4).
 
-## Appendix 1 versus Appendix 2
+## Categories: where the standard disagrees with itself
 
-The standard's Appendix 1 states 58 Basic, 40 Transitional and 33 Advanced controls. The per-control
-table in Appendix 2 adds up to **59 Basic, 39 Transitional and 33 Advanced**. The pack follows Appendix 2,
-because it assigns a category to each individual control. `framework.yaml` records the Appendix 2 counts,
-and the build fails if the mapping drifts from them.
+The standard's Appendix 1 states 58 Basic, 40 Transitional and 33 Advanced controls; the per-control table
+in Appendix 2 adds up to 59, 39 and 33. The whole difference is one control, **AC 2.2**: Appendix 2 lists
+it as Basic, while its own entry in the body of the standard says Transitional. The pack takes categories
+from the body, so it matches Appendix 1: **58 Basic, 40 Transitional, 33 Advanced**. `framework.yaml`
+records these counts and the build fails if the mapping drifts from them
+([ADR 0011](adr/0011-categories-follow-the-body-of-the-standard.md)).
 
 A few control IDs are misprinted in Appendix 2 (for example "CM 11" for CO 11). The pack uses the IDs from
 the body of the standard.

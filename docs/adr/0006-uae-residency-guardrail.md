@@ -1,6 +1,7 @@
 # ADR 0006: Force the region setting to exactly the UAE region with two guardrails
 
-Status: accepted
+Status: accepted; the check it guards was replaced by the pack's strict check in
+[ADR 0010](0010-ship-a-strict-region-check.md)
 
 ## Context
 
@@ -20,4 +21,5 @@ Add two Prowler guardrails to each requirement that uses the check: the setting 
   a reason that names the fix.
 - CI proves this with Prowler's own guardrail evaluator.
 - If AWS opens another UAE region, the guardrail value and the example change together.
-- The check's own limit stays (it does not prove that every other region is blocked); it is documented.
+- The guardrail fixes the setting, not the check: the built-in check still passed loose or unattached
+  policies. ADR 0010 replaces it with a strict check that the same guardrails now guard.

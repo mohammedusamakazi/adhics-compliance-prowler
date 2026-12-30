@@ -8,10 +8,10 @@ it the community's ADHICS framework, would add the following.
 - **Have an ADHICS assessor review the mapping.** The mapping is one engineer's reading of the standard.
   A review by someone who assesses entities against ADHICS would confirm or correct each link, and the
   review would be recorded in the repository.
-- **Close the region-policy gap upstream.** Prowler's `organizations_scp_check_deny_regions` confirms a
-  policy covers the listed regions; it does not prove every other region is blocked. A stricter check, or
-  an option on this one, that proves an allow-list would turn the documented limit into evidence. That is
-  a contribution to Prowler itself, discussed with its maintainers first.
+- **Offer the strict region check upstream.** The pack's `organizations_scp_denies_regions_outside_allowlist`
+  closes gaps in Prowler's built-in region check (extra regions, allow-only policies, unattached policies).
+  As a Prowler check, or an option on the built-in one, every Prowler user would benefit. That is a
+  contribution discussed with Prowler's maintainers first.
 - **Distinguish key custody.** A check that tells imported key material and external key stores apart
   from standard KMS keys would strengthen CS 1.2.
 
@@ -27,7 +27,7 @@ it the community's ADHICS framework, would add the following.
 - **Track the trend**: keep the per-domain PASS and FAIL counts over time, so a regression between audits
   is visible the day it happens.
 
-## Cover the manual 68%
+## Cover the manual 69%
 
 - **An evidence register** generated from the same YAML: one row per manual control with an owner, the
   evidence expected and a review date, exported next to each scan.

@@ -22,7 +22,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 
 ```bash
 pip install "prowler==5.55.0" \
-  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.1.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.0"
 ```
 
 The pack is a normal Python package. Prowler finds it through a Python entry point, so there is no
@@ -44,13 +44,13 @@ prowler aws --list-compliance-requirements adhics_2.0
 ## 4. Get the scan configuration
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.1.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.0/examples/prowler-config-uae.yaml
 ```
 
 Open it and set the periods your own policy defines (unused-credential age, log retention, deadline to
 fix vulnerabilities). Keep `organizations_enabled_regions` as `[me-central-1]`: the pack's residency
 guardrail fails CS 1.2, CO 9.2 and DP 1.4 if the list is empty or holds any other region. Why this matters
-is explained in [the residency guardrail](architecture.md#5-the-residency-guardrail).
+is explained in [the residency check](architecture.md#5-the-residency-check-and-its-guardrail).
 
 ## 5. Sign in to AWS
 
@@ -98,8 +98,10 @@ All three are read-only.
 ## Optional: restrict AWS to the UAE region
 
 If your organisation does not yet block other regions, `examples/scp-deny-outside-uae.json` is a starting
-point for an AWS Organizations service control policy that denies requests outside `me-central-1`, with
-the usual exemptions for global services. Test it on a non-production organisational unit first: a
+point for an AWS Organizations service control policy that denies requests outside `me-central-1`. It is
+based on AWS's published example: it exempts global services, and lets the `adhics-audit` and
+`break-glass` roles through so the scan itself can still read every region (rename them to your roles).
+Attach it to the organization root: that is what the pack's region check looks for. Test it on a non-production organisational unit first: a
 region policy applied too widely can lock out workloads and people.
 
 ## Upgrade or remove
@@ -116,5 +118,7 @@ pip uninstall adhics-compliance-prowler
 | `adhics_2.0` is not listed | The pack is installed in a different Python environment from Prowler | Install both in the same virtual environment; check with `pip show adhics-compliance-prowler` |
 | `pip` says *requires a different Python* | Python 3.14 or later | Use Python 3.10 to 3.13, as Prowler does |
 | CS 1.2, CO 9.2 or DP 1.4 fail with *Configuration not valid for this requirement* | The scan ran without the UAE config, or with extra regions | Pass `--config-file prowler-config-uae.yaml` with `organizations_enabled_regions: [me-central-1]` |
-| No result for `organizations_scp_check_deny_regions` | The credentials cannot list service control policies | Run that part from the management account or a delegated administrator |
-| Many FAILs for checks such as GuardDuty in unused regions | Prowler checks every enabled region | Disable regions you never use (and block them by policy), or mute those findings with Prowler's mutelist |
+| `organizations_scp_denies_regions_outside_allowlist` is MANUAL and says policies could not be read | The credentials cannot list service control policies (a member account) | Run that part from the management account or a delegated administrator |
+| The same check is MANUAL and names organizational units | The region policy is attached to some OUs or accounts, not the root | Confirm every account that holds health data is under those targets, or attach it to the root |
+| The same check FAILs on a policy you believe is right | It allows another region too, uses Allow instead of Deny, limits actions or resources, or is not attached | Read the check's message: it names the extra regions or the gap; compare with `examples/scp-deny-outside-uae.json` |
+| Many FAILs for checks such as GuardDuty in unused regions | Prowler checks every enabled region | The example config sets `mute_non_default_regions: true`, which mutes those in regions other than your profile's region (set the profile region to `me-central-1`). Muted rows stay in the CSV, marked in the `MUTED` column, so nothing is hidden from an assessor |

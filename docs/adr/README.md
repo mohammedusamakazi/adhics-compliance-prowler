@@ -12,4 +12,6 @@ Short records of the decisions that shape this pack. Each says what was decided,
 | [0006](0006-uae-residency-guardrail.md) | Force the region setting to exactly the UAE region with two guardrails |
 | [0007](0007-apache-2-licence.md) | Apache-2.0 licence |
 | [0008](0008-pin-prowler-and-watch-for-drift.md) | Pin one Prowler release and watch the latest code weekly |
-| [0009](0009-follow-appendix-2-counts.md) | Follow the per-control table (Appendix 2) where the standard's totals disagree |
+| [0009](0009-follow-appendix-2-counts.md) | Follow the per-control table (Appendix 2) where the standard's totals disagree (superseded by 0011) |
+| [0010](0010-ship-a-strict-region-check.md) | Ship a strict region check as a Prowler plug-in check |
+| [0011](0011-categories-follow-the-body-of-the-standard.md) | Take each control's category from the body of the standard |

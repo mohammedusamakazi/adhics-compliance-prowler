@@ -1,6 +1,7 @@
 # ADR 0009: Follow the per-control table (Appendix 2) where the standard's totals disagree
 
-Status: accepted
+Status: superseded by [ADR 0011](0011-categories-follow-the-body-of-the-standard.md), which found the
+one control behind the difference
 
 ## Context
 

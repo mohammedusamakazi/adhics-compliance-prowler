@@ -93,3 +93,40 @@ def test_example_policy_lets_the_audit_role_scan_every_region():
     policy = json.loads((REPO / "examples" / "scp-deny-outside-uae.json").read_text(encoding="utf-8"))
     exempt = policy["Statement"][0]["Condition"]["ArnNotLike"]["aws:PrincipalARN"]
     assert any(arn.endswith(":role/adhics-audit") for arn in exempt)
+
+
+# --- the docs must describe the pack that is actually built ------------------------------------------------
+
+import re  # noqa: E402
+
+DOCS = [REPO / "README.md", *sorted((REPO / "docs").glob("*.md"))]
+
+
+def _project_version() -> str:
+    text = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+    return re.search(r'^version = "([^"]+)"', text, re.MULTILINE).group(1)
+
+
+def test_install_instructions_point_at_this_version():
+    pinned = {m for doc in DOCS for m in re.findall(r"adhics-compliance-prowler[@/]v(\d+\.\d+\.\d+)", doc.read_text(encoding="utf-8"))}
+    assert pinned == {_project_version()}
+
+
+def test_numbers_in_the_docs_match_the_generated_pack():
+    requirements = generated["requirements"]
+    partial = sum(1 for r in requirements if r["checks"]["aws"])
+    manual = len(requirements) - partial
+    checks = len({c for r in requirements for c in r["checks"]["aws"]})
+    tiers = {t: sum(1 for r in requirements if r["attributes"]["Category"] == t) for t in ("Basic", "Transitional", "Advanced")}
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert f"{partial} controls are linked to {checks} Prowler checks" in readme
+    assert f"The other {manual} are marked manual" in " ".join(readme.split())
+    method = (REPO / "docs" / "mapping-method.md").read_text(encoding="utf-8")
+    assert f"| {partial} |" in method and f"| {manual} |" in method
+    assert f"**{tiers['Basic']} Basic, {tiers['Transitional']} Transitional, {tiers['Advanced']} Advanced**" in method
+    report = (REPO / "docs" / "using-the-report.md").read_text(encoding="utf-8")
+    assert f"| Basic | {tiers['Basic']} |" in report
+    assert f"| Basic + Transitional | {tiers['Basic'] + tiers['Transitional']} |" in report
+    assert f"{manual} of the {len(requirements)} controls stay manual" in report
+    production = (REPO / "docs" / "production.md").read_text(encoding="utf-8")
+    assert f"## Cover the manual {round(100 * manual / len(requirements))}%" in production
