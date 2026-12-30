@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 a{color:var(--pass)}
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+code{overflow-wrap:anywhere}
 
 header{background:var(--navy);color:var(--off);padding:22px max(4vw,16px) 20px}
 .top{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
@@ -121,7 +122,7 @@ details h4{margin:14px 0 4px;font:600 14px Inter,sans-serif;color:var(--soft)}
 .small{font-size:13px;color:var(--soft)}
 
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.panel{min-height:0}section.more{grid-template-columns:minmax(0,1fr)}.term pre{height:240px}}
-@media(max-width:600px){.dock .in{grid-template-columns:auto minmax(0,1fr)}.opts{grid-column:1/-1;justify-content:flex-end}.cap{font-size:15px}.two{grid-template-columns:minmax(0,1fr)}.t{width:18px;height:18px}}
+@media(max-width:600px){main{padding-bottom:300px}.dock .in{grid-template-columns:auto minmax(0,1fr)}.opts{grid-column:1/-1;justify-content:flex-end}.cap{font-size:15px}.two{grid-template-columns:minmax(0,1fr)}.t{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
