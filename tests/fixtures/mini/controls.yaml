@@ -1,0 +1,34 @@
+- id: HR 1.1
+  name: Human Resources Security Policy
+  domain: Human Resource Security
+  control: HR 1 Human Resources Security Policy
+  category: Basic
+  service_provider: false
+  uae_ia: M3.1.1
+  summary: Keep an approved policy for security across the employee lifecycle.
+  coverage: manual
+  checks: {aws: []}
+  rationale: A written HR policy is a document; no cloud configuration can evidence it.
+- id: CS 1.1
+  name: Cloud Security Policy
+  domain: Cloud Security
+  control: CS 1 Cloud Security Policy
+  category: Transitional
+  service_provider: false
+  summary: Keep an approved policy for how cloud services are chosen, used and exited.
+  coverage: manual
+  checks: {aws: []}
+  rationale: A policy is a document; no cloud configuration can evidence it.
+- id: CS 1.2
+  name: Cloud Security Controls
+  domain: Cloud Security
+  control: CS 1 Cloud Security Policy
+  category: Transitional
+  service_provider: true
+  uae_ia: T6.3.2
+  summary: Host cloud workloads in the country and encrypt data with keys the provider does not control.
+  coverage: partial
+  checks: {aws: [organizations_scp_check_deny_regions, kms_cmk_are_used]}
+  config_requirements:
+    - {Provider: aws, Check: organizations_scp_check_deny_regions, ConfigKey: organizations_enabled_regions, Operator: subset, Value: [me-central-1]}
+  rationale: The region policy check shows an organisation-wide region restriction; the KMS check shows customer-managed keys.

@@ -1,0 +1,71 @@
+# Framework header for the ADHICS V2 pack. The per-control mapping lives in controls.yaml.
+# scripts/build.py turns both files into the Prowler universal compliance JSON.
+
+key: adhics_2.0                     # Prowler framework key = output file name without .json
+framework: ADHICS
+name: Abu Dhabi Healthcare Information and Cyber Security Standard (ADHICS) V2
+version: "2.0"
+description: >-
+  ADHICS V2 is the Department of Health - Abu Dhabi standard for protecting health information.
+  It applies to every entity in the Emirate that creates, stores, processes or transmits health
+  information, including healthcare facilities, payers and healthcare technology and service
+  providers. It has 131 controls in 11 domains, each assigned to a Basic, Transitional or Advanced
+  category, with a separate Service Provider set for technology vendors. This pack maps the
+  controls that cloud configuration can evidence to Prowler's AWS checks; controls about policy,
+  people and physical security are listed as manual. Requirement descriptions are original
+  summaries; read the standard for the authoritative text.
+
+source:
+  publisher: Department of Health - Abu Dhabi
+  title: Abu Dhabi - Healthcare Information and Cyber Security Standard
+  reference: DOH/SD/ICSO/ADHICS/V2/2024
+  published: "2024-05"
+  effective: "2024-08"
+  next_revision: "2027-05"
+  url: https://www.doh.gov.ae/en/programs-initiatives/Aamen
+
+# Counts the build enforces, taken from the standard's Appendix 2 (Summary of Controls).
+# Appendix 1 of the standard states 58 Basic and 40 Transitional controls; its per-control table
+# (Appendix 2) lists 59 and 39. This pack follows the per-control table. See docs/mapping-method.md.
+expected:
+  total: 131
+  by_domain:
+    Human Resource Security: 12
+    Asset Management: 19
+    Physical and Environmental Security: 12
+    Access Control: 16
+    Communications and Operations Management: 33
+    Data Privacy and Protection: 9
+    Cloud Security: 2
+    Third Party Security: 4
+    Information Systems Acquisition, Development, and Maintenance: 13
+    Information Security Incident Management: 7
+    Information Systems Continuity Management: 4
+  by_category:
+    Basic: 59
+    Transitional: 39
+    Advanced: 33
+  service_provider: 70
+
+# Domain code used in control IDs, in the standard's order. Used to check every ID's prefix.
+domains:
+  HR: Human Resource Security
+  AM: Asset Management
+  PE: Physical and Environmental Security
+  AC: Access Control
+  CO: Communications and Operations Management
+  DP: Data Privacy and Protection
+  CS: Cloud Security
+  TP: Third Party Security
+  SA: Information Systems Acquisition, Development, and Maintenance
+  IM: Information Security Incident Management
+  SC: Information Systems Continuity Management
+
+providers: [aws]
+
+# The Prowler release whose AWS check IDs the mapping is validated against offline.
+prowler_checks_snapshot: data/prowler-aws-checks-5.55.0.txt
+
+outputs:
+  json: src/muk_prowler_packs/universal/adhics_2.0.json
+  coverage_report: docs/coverage/adhics_2.0.md
