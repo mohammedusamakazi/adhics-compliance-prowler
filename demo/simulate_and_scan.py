@@ -109,7 +109,11 @@ def main() -> None:
         snap = ec2.create_snapshot(VolumeId=vol, Description="emr-attachments nightly")["SnapshotId"]
 
         rds = boto3.client("rds", region_name=UAE)
-        rds.create_db_instance(DBInstanceIdentifier="emr-prod", Engine="postgres", EngineVersion="16.4",
+        # Use the newest PostgreSQL version the simulated region offers, as a real team would.
+        offered = [v["EngineVersion"] for v in rds.describe_db_engine_versions(Engine="postgres")["DBEngineVersions"]]
+        pg_version = max(offered, key=lambda v: [int(x) for x in v.split(".") if x.isdigit()])
+        family = f"postgres{pg_version.split('.')[0]}"
+        rds.create_db_instance(DBInstanceIdentifier="emr-prod", Engine="postgres", EngineVersion=pg_version,
                                DBInstanceClass="db.t3.medium",
                                AllocatedStorage=50, MasterUsername="emradmin", MasterUserPassword="not-a-real-password-1",
                                StorageEncrypted=False, BackupRetentionPeriod=7)
@@ -150,19 +154,19 @@ def main() -> None:
         rds.copy_db_snapshot(SourceDBSnapshotIdentifier="emr-prod-pre-encryption",
                              TargetDBSnapshotIdentifier="emr-prod-encrypted", KmsKeyId=key)
         # The restored database also gets a parameter group that refuses connections without TLS.
-        rds.create_db_parameter_group(DBParameterGroupName="emr-postgres16-tls", DBParameterGroupFamily="postgres16",
+        rds.create_db_parameter_group(DBParameterGroupName="emr-postgres-tls", DBParameterGroupFamily=family,
                                       Description="emr: TLS required")
-        rds.modify_db_parameter_group(DBParameterGroupName="emr-postgres16-tls", Parameters=[
+        rds.modify_db_parameter_group(DBParameterGroupName="emr-postgres-tls", Parameters=[
             {"ParameterName": "rds.force_ssl", "ParameterValue": "1", "ApplyMethod": "pending-reboot"}])
         rds.restore_db_instance_from_db_snapshot(DBInstanceIdentifier="emr-prod-v2",
                                                  DBSnapshotIdentifier="emr-prod-encrypted",
                                                  DBInstanceClass="db.t3.medium",
-                                                 DBParameterGroupName="emr-postgres16-tls")
+                                                 DBParameterGroupName="emr-postgres-tls")
         rds.delete_db_instance(DBInstanceIdentifier="emr-prod", SkipFinalSnapshot=True)
         rds.delete_db_snapshot(DBSnapshotIdentifier="emr-prod-pre-encryption")
         steps.append({"after": 2, "what": "encryption at rest", "resources": {
             "key": key, "volume": new_vol, "snapshot": new_snap, "database": "emr-prod-v2",
-            "parameter_group": "emr-postgres16-tls"}})
+            "parameter_group": "emr-postgres-tls", "postgres": pg_version}})
         scan(3, out, timings)
     finally:
         server.stop()
