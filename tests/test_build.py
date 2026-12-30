@@ -23,12 +23,12 @@ spec.loader.exec_module(build)
 
 @pytest.fixture
 def framework():
-    return yaml.safe_load((FIXTURE / "framework.yaml").read_text())
+    return yaml.safe_load((FIXTURE / "framework.yaml").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
 def controls():
-    return yaml.safe_load((FIXTURE / "controls.yaml").read_text())
+    return yaml.safe_load((FIXTURE / "controls.yaml").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -163,9 +163,9 @@ def test_check_mode_reports_stale_files(tmp_path, monkeypatch, framework):
     target = tmp_path / "frameworks" / "mini"
     target.mkdir(parents=True)
     for name in ("framework.yaml", "controls.yaml"):
-        (target / name).write_text((FIXTURE / name).read_text())
+        (target / name).write_text((FIXTURE / name).read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "tests" / "fixtures" / "mini").mkdir(parents=True)
-    (tmp_path / "tests" / "fixtures" / "mini" / "checks.txt").write_text((FIXTURE / "checks.txt").read_text())
+    (tmp_path / "tests" / "fixtures" / "mini" / "checks.txt").write_text((FIXTURE / "checks.txt").read_text(encoding="utf-8"), encoding="utf-8")
 
     assert build.build(target, check_only=True) == 1          # nothing generated yet
     assert build.build(target, check_only=False) == 0         # writes the files

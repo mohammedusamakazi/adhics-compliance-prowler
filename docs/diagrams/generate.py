@@ -78,11 +78,11 @@ class Svg:
         self.text(cx, top + h / 2 + 8, s, size=size, weight=500)
 
     def save(self, path):
-        open(path, "w").write(self.head + "".join(self.parts) + "</svg>\n")
+        open(path, "w", encoding="utf-8").write(self.head + "".join(self.parts) + "</svg>\n")
 
 
 def pack_numbers(repo):
-    fw = json.loads((repo / "src/adhics_compliance_prowler/universal/adhics_2.0.json").read_text())
+    fw = json.loads((repo / "src/adhics_compliance_prowler/universal/adhics_2.0.json").read_text(encoding="utf-8"))
     reqs = fw["requirements"]
     partial = sum(1 for r in reqs if r["attributes"]["Coverage"] == "Partial")
     checks = {c for r in reqs for c in r["checks"].get("aws", [])}

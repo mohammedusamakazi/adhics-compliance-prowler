@@ -16,7 +16,12 @@ import sys
 from pathlib import Path
 
 from prowler.config.config import load_and_validate_config_file
-from prowler.lib.check.compliance_config_eval import evaluate_config_constraints
+from prowler.config.schema.aws import AWSProviderConfig
+from prowler.lib.check.compliance_config_eval import (
+    apply_config_status,
+    build_requirement_config_status,
+    evaluate_config_constraints,
+)
 from prowler.lib.check.compliance_models import (
     get_bulk_compliance_frameworks_universal,
     load_compliance_framework_universal,
@@ -55,9 +60,26 @@ def main() -> None:
             ok, _ = evaluate_config_constraints(requirement.config_requirements, {"organizations_enabled_regions": regions}, "aws")
             check(ok is expected, f"{requirement.id}: regions {regions or '[] (default)'} -> {'allowed' if expected else 'forced FAIL'}")
 
+    # The verdict covers the whole requirement: every row is forced to FAIL, not only the region check's.
+    verdicts = build_requirement_config_status(framework.requirements, {"organizations_enabled_regions": []}, "aws")
+    for requirement in guarded:
+        status, reason = apply_config_status("PASS", "encryption check passed", verdicts.get(requirement.id))
+        check(status == "FAIL" and "me-central-1" in reason,
+              f"{requirement.id}: with the default config even a passing row of another check becomes FAIL")
+
+    # Known Prowler behaviour: a guardrail whose setting is absent from a custom config file is skipped.
+    # The pack's own strict region check fails on its own in that case (see tests/test_region_policy.py).
+    ok, _ = evaluate_config_constraints(guarded[0].config_requirements, {}, "aws")
+    check(ok, "documented gap: Prowler skips the guardrail when the setting is missing from a custom config")
+
+    known_keys = set(AWSProviderConfig.model_fields)
+    for requirement in guarded:
+        for constraint in requirement.config_requirements:
+            check(constraint.ConfigKey in known_keys, f"{requirement.id}: guardrail setting {constraint.ConfigKey} exists in Prowler")
+
     config = load_and_validate_config_file("aws", args.config)
     check(config.get("organizations_enabled_regions") == UAE, "Prowler's config loader keeps the UAE region list")
-    for key in ("max_unused_access_keys_days", "max_console_access_days", "log_group_retention_days",
+    for key in ("mute_non_default_regions", "max_unused_access_keys_days", "max_console_access_days", "log_group_retention_days",
                 "inspector2_active_finding_max_age_days"):
         check(key in config, f"Prowler's config loader keeps {key}")
 
