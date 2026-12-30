@@ -19,7 +19,7 @@
   "do": [{"term": "clear"}, {"term": "cmd", "text": "prowler aws --compliance adhics_2.0 \\\n  --config-file prowler-config-uae.yaml --mutelist-file demo/mutelist-demo.yaml \\\n  --region me-central-1 eu-west-1 --output-formats csv json-ocsf"}, {"term": "out", "src": "scan-1", "from": "-> Using the AWS credentials", "to": "Scan completed!"}]},
  {"id": "b09", "scene": "scan1", "text": "The terminal prints a table for each ADHICS domain, split into the Basic, Transitional and Advanced tiers. The same results land in a CSV and an OCSF file, one row per control and resource.",
   "do": [{"term": "clear"}, {"term": "out", "src": "scan-1", "from": "Compliance Status of", "to": "OCSF:"}, {"map": "scan", "n": 1}]},
- {"id": "b10", "scene": "scan1", "text": "On the map, each tile is one control. {s1_fail} controls have failing findings and {s1_pass} pass. The other {manual} are manual: policies, people and contracts that no scan can see.",
+ {"id": "b10", "scene": "scan1", "text": "On the map, each tile is one control. {s1_fail} controls have failing findings and {s1_pass} pass. {manual} are manual: policies, people and contracts that no scan can see. For the other {s1_none}, this small account has nothing in scope yet.",
   "do": [{"map": "scan", "n": 1}, {"panel": "counts", "n": 1}]},
 
  {"id": "b11", "scene": "round1", "text": "Round one: data residency. ADHICS controls CS 1.2, CO 9.2 and DP 1.4 require health data to stay in the UAE.",
@@ -48,7 +48,7 @@
   "do": [{"map": "filter", "tiers": ["Basic", "Transitional"]}, {"panel": "filter", "what": "tiers"}]},
  {"id": "b22", "scene": "round3", "text": "MUK Health is a software vendor, so it filters by the Service Provider tag instead: {sp} controls.",
   "do": [{"map": "filter", "sp": true}, {"panel": "filter", "what": "sp"}]},
- {"id": "b23", "scene": "round3", "text": "The {sp_manual} of those that no scan can evidence become a manual work list, each with a short summary of what to show.",
+ {"id": "b23", "scene": "round3", "text": "Of those, {sp_manual} cannot be evidenced by any scan, so they become a manual work list, each with a short summary of what to show.",
   "do": [{"map": "filter", "sp": true, "manual": true}, {"panel": "manual"}]},
 
  {"id": "b24", "scene": "evidence", "text": "For the assessor, the team keeps the timestamped CSV and OCSF files, the config and mutelist it used, the tool versions, and its register for the manual controls.",

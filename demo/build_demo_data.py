@@ -30,7 +30,7 @@ def scan_rows(folder: Path, n: int) -> list[dict]:
         return list(csv.DictReader(handle, delimiter=";"))
 
 
-def summarise(rows: list[dict]) -> dict:
+def summarise(rows: list[dict], all_ids: list[str]) -> dict:
     controls: dict[str, dict] = {}
     findings: dict[tuple, dict] = {}
     for r in rows:
@@ -51,12 +51,14 @@ def summarise(rows: list[dict]) -> dict:
         if r["REQUIREMENTS_ID"] not in f["controls"]:
             f["controls"].append(r["REQUIREMENTS_ID"])
     status = {}
-    for cid, c in controls.items():
-        status[cid] = "fail" if c["fail"] else "pass" if c["pass"] else "manual" if c["manual"] else "muted"
+    for cid in all_ids:  # a control whose checks found no resources has no rows at all: "none"
+        c = controls.get(cid)
+        status[cid] = ("none" if c is None else "fail" if c["fail"] else "pass" if c["pass"]
+                       else "manual" if c["manual"] else "muted")
     live = [f for f in findings.values() if not f["muted"]]
     return {
         "status": status,
-        "counts": {k: sum(1 for v in status.values() if v == k) for k in ("fail", "pass", "manual", "muted")},
+        "counts": {k: sum(1 for v in status.values() if v == k) for k in ("fail", "pass", "manual", "muted", "none")},
         "failing_findings": sum(1 for r in rows if r["STATUS"] == "FAIL" and r["MUTED"] != "True"),
         "muted_findings": sum(1 for r in rows if r["MUTED"] == "True"),
         "findings": sorted(findings.values(), key=lambda f: (f["status"] != "FAIL", f["muted"], f["check"])),
@@ -80,6 +82,7 @@ def facts(data: dict) -> dict:
         "sp": sum(1 for c in controls if c["sp"]),
         "sp_manual": sum(1 for c in controls if c["sp"] and not c["checks"]),
         "s1_fail": s1["counts"]["fail"], "s1_pass": s1["counts"]["pass"],
+        "s1_none": s1["counts"]["none"] + s1["counts"]["muted"],
         "s2_fail": s2["counts"]["fail"], "s3_fail": s3["counts"]["fail"], "s3_pass": s3["counts"]["pass"],
         "s1_ff": s1["failing_findings"], "s2_ff": s2["failing_findings"], "s3_ff": s3["failing_findings"],
         "muted": s3["muted_findings"],
@@ -111,7 +114,7 @@ def main() -> None:
 
     data = {
         "controls": controls,
-        "scans": [summarise(scan_rows(args.scans, n)) for n in (1, 2, 3)],
+        "scans": [summarise(scan_rows(args.scans, n), [c["id"] for c in controls]) for n in (1, 2, 3)],
         "terminal": terminal,
         "builtin_region_check": builtin,
         "steps": run["steps"],
