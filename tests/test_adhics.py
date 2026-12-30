@@ -1,0 +1,63 @@
+"""Tests on the real ADHICS V2 pack: valid mapping, fresh generated files, residency guardrails."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+PACK = REPO / "frameworks" / "adhics_2.0"
+REGION_CHECK = "organizations_scp_check_deny_regions"
+UAE_REGIONS = ["me-central-1"]
+
+spec = importlib.util.spec_from_file_location("build", REPO / "scripts" / "build.py")
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+
+framework = yaml.safe_load((PACK / "framework.yaml").read_text())
+controls = yaml.safe_load((PACK / "controls.yaml").read_text())
+generated = json.loads((REPO / framework["outputs"]["json"]).read_text())
+
+
+def test_mapping_is_valid():
+    known = build.load_check_ids(REPO / framework["prowler_checks_snapshot"])
+    assert build.validate(framework, controls, known).errors == []
+
+
+def test_generated_json_is_current():
+    assert (REPO / framework["outputs"]["json"]).read_text() == build.render_json(build.to_prowler(framework, controls))
+
+
+def test_generated_report_is_current():
+    assert (REPO / framework["outputs"]["coverage_report"]).read_text() == build.coverage_report(framework, controls)
+
+
+def test_every_region_check_has_both_uae_guardrails():
+    """subset + superset of the UAE list = exactly the UAE list, and an empty list fails the superset."""
+    users = [r for r in generated["requirements"] if REGION_CHECK in r["checks"]["aws"]]
+    assert users, "the region check should be mapped somewhere"
+    for requirement in users:
+        guards = {(g["ConfigKey"], g["Operator"]): g for g in requirement.get("config_requirements", [])}
+        for operator in ("subset", "superset"):
+            guard = guards.get(("organizations_enabled_regions", operator))
+            assert guard, f"{requirement['id']} lacks the {operator} guardrail"
+            assert guard["Value"] == UAE_REGIONS and guard["Provider"] == "aws" and guard["Check"] == REGION_CHECK
+
+
+def test_cloud_control_is_mapped_with_residency_and_keys():
+    cs12 = next(r for r in generated["requirements"] if r["id"] == "CS 1.2")
+    assert cs12["attributes"]["Coverage"] == "Partial"
+    assert {REGION_CHECK, "kms_cmk_are_used", "kms_cmk_not_multi_region"} <= set(cs12["checks"]["aws"])
+
+
+def test_ids_follow_the_standard_order():
+    order = list(framework["domains"])
+    codes = [c["id"].split()[0] for c in controls]
+    assert codes == sorted(codes, key=order.index), "controls must stay grouped by domain in the standard's order"
+
+
+def test_no_requirement_claims_full_coverage():
+    assert {r["attributes"]["Coverage"] for r in generated["requirements"]} == {"Partial", "Manual"}

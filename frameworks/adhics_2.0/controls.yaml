@@ -1,0 +1,2150 @@
+# ADHICS V2 control mapping: the only hand-edited source for this pack.
+#
+# One entry per control, in the standard's order (131 entries). Fields:
+#   id, name, domain, control, category, service_provider, uae_ia
+#       Taken from the standard's Appendix 2 (Summary of Controls). The control title is the standard's
+#       short heading; nothing else from the standard's text is reproduced here.
+#   summary      Original one-sentence summary of what the control asks for (max 35 words).
+#   coverage     partial = the listed Prowler checks prove part of the control from AWS configuration.
+#                manual  = no cloud configuration can evidence it. There is deliberately no "full".
+#   checks.aws   Prowler AWS check IDs. A check is listed only if a PASS evidences part of the control
+#                and a FAIL means a real gap against ADHICS (see docs/mapping-method.md).
+#   config_requirements
+#                Prowler guardrails: the requirement is forced to FAIL if a check ran with a looser setting.
+#   rationale    Why each check is linked, and what stays manual.
+#
+# After editing, run `make build` to validate and regenerate the Prowler JSON and the coverage report.
+
+- id: HR 1.1
+  name: Human Resources Security Policy
+  domain: Human Resource Security
+  control: HR 1 Human Resources Security Policy
+  category: Basic
+  service_provider: false
+  uae_ia: M3.1.1, M4.1.1
+  summary: Keep an approved policy that sets security expectations for hiring, employment and exit of staff, contractors
+    and third parties.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: HR 2.1
+  name: Background Verification
+  domain: Human Resource Security
+  control: HR 2 Prior to Employment
+  category: Basic
+  service_provider: false
+  uae_ia: M4.2.1
+  summary: Screen candidates, contractors and third-party staff before they get access, with checks scaled to the
+    role and the access it needs.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 2.2
+  name: Terms and Conditions of Employment
+  domain: Human Resource Security
+  control: HR 2 Prior to Employment
+  category: Basic
+  service_provider: false
+  uae_ia: M4.2.2
+  summary: Put security duties, confidentiality terms and disciplinary consequences into signed employment and contractor
+    terms, and keep the signed records.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 3.1
+  name: Compliance to Organizational Policies and Procedures
+  domain: Human Resource Security
+  control: HR 3 During Employment
+  category: Basic
+  service_provider: false
+  uae_ia: M4.3.1
+  summary: Make sure people know their security duties, accept the acceptable-use rules before getting access, and
+    that conflicting duties are separated.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 3.2
+  name: Awareness Program
+  domain: Human Resource Security
+  control: HR 3 During Employment
+  category: Basic
+  service_provider: false
+  uae_ia: M3.2.1, M3.3.3, M3.3.4, M3.3.5
+  summary: Run scheduled security and privacy awareness campaigns, track attendance, and make sure licensed professionals
+    finish the training DoH assigns.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 3.3
+  name: Awareness and Training
+  domain: Human Resource Security
+  control: HR 3 During Employment
+  category: Transitional
+  service_provider: false
+  uae_ia: M3.2.1, M3.3.3, M3.3.4, M3.3.5
+  summary: Run a managed security and privacy training programme from onboarding onwards, close skill gaps and review
+    training records.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 3.4
+  name: Role based training
+  domain: Human Resource Security
+  control: HR 3 During Employment
+  category: Advanced
+  service_provider: false
+  summary: Give role-specific security training before granting access to systems, devices or cloud environments,
+    and check the programme works.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 3.5
+  name: Disciplinary Process
+  domain: Human Resource Security
+  control: HR 3 During Employment
+  category: Transitional
+  service_provider: true
+  uae_ia: M4.3.2
+  summary: Have and apply a disciplinary process for security breaches, make people aware of it, and keep records
+    of actions taken.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 4.1
+  name: Termination Responsibility
+  domain: Human Resource Security
+  control: HR 4 Termination or Change of Employment and Role
+  category: Basic
+  service_provider: false
+  uae_ia: M4.4.1
+  summary: 'Define who does what when someone leaves or changes job: handovers, return of data and a signed exit
+    clearance.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 4.2
+  name: Return of Assets
+  domain: Human Resource Security
+  control: HR 4 Termination or Change of Employment and Role
+  category: Basic
+  service_provider: false
+  uae_ia: M4.4.2
+  summary: Recover all assets and health information from people who leave and get their written confirmation that
+    they keep none.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: HR 4.3
+  name: Removal of Access Rights
+  domain: Human Resource Security
+  control: HR 4 Termination or Change of Employment and Role
+  category: Basic
+  service_provider: true
+  uae_ia: M4.4.3
+  summary: Remove leavers' physical and system access promptly, within one day, including access granted on DoH
+    or client systems.
+  coverage: partial
+  checks:
+    aws:
+    - iam_user_console_access_unused
+    - iam_user_accesskey_unused
+  rationale: Both checks flag IAM users whose console passwords or access keys have gone unused past the configured
+    period, a common trace of accounts left behind after someone leaves. They cannot prove removal within 24 hours,
+    cover identities outside IAM, or physical access.
+
+- id: HR 4.4
+  name: Internal Transfers and Change of Role
+  domain: Human Resource Security
+  control: HR 4 Termination or Change of Employment and Role
+  category: Basic
+  service_provider: false
+  uae_ia: M4.4.3
+  summary: On internal transfers, remove access tied to the old role and grant only what the new role needs, with
+    approval.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Whether access matches a person's current role needs HR records; a configuration scan cannot see role
+    changes.
+
+- id: AM 1.1
+  name: Asset Management Policy
+  domain: Asset Management
+  control: AM 1 Asset Management Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T1.1.1
+  summary: Keep an approved asset management policy covering ownership, responsibilities, classification, retention
+    and disposal.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: AM 1.2
+  name: Allocation of Medical Assets
+  domain: Asset Management
+  control: AM 1 Asset Management Policy
+  category: Basic
+  service_provider: true
+  summary: 'Cover medical devices specifically: an inventory linked to patients without exposing their data, authorised
+    roles, handling, risk log and disposal.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 2.1
+  name: Asset Inventory
+  domain: Asset Management
+  control: AM 2 Management of Asset
+  category: Basic
+  service_provider: true
+  uae_ia: T1.2.1
+  summary: Keep an accurate, regularly reviewed inventory of all information assets, maintained only by authorised
+    people.
+  coverage: partial
+  checks:
+    aws:
+    - config_recorder_all_regions_enabled
+  rationale: An AWS Config recorder active in every region keeps a continuous inventory of cloud resources. Laptops,
+    medical devices, software licences and on-premises equipment still need their own inventory.
+
+- id: AM 2.2
+  name: Asset Relationship
+  domain: Asset Management
+  control: AM 2 Management of Asset
+  category: Advanced
+  service_provider: false
+  uae_ia: T1.2.1
+  summary: Record how assets relate to each other in support of care delivery.
+  coverage: partial
+  checks:
+    aws:
+    - config_recorder_all_regions_enabled
+  rationale: AWS Config records relationships between cloud resources (for example which volumes attach to which
+    instance). Linking them to care-delivery services is manual.
+
+- id: AM 2.3
+  name: Asset Ownership
+  domain: Asset Management
+  control: AM 2 Management of Asset
+  category: Basic
+  service_provider: false
+  uae_ia: T1.2.2
+  summary: Give every asset an owner who sets and reviews its controls and authorises access to it.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Ownership is an organisational assignment. A tag can hold an owner's name, but no check proves that
+    the owner exists and does the job.
+
+- id: AM 2.4
+  name: Acceptable Use of Assets
+  domain: Asset Management
+  control: AM 2 Management of Asset
+  category: Basic
+  service_provider: true
+  uae_ia: T1.2.3
+  summary: Publish an acceptable-use policy for information assets and keep records that users accepted it.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: AM 2.5
+  name: Acceptable Bring Your Own Device Arrangements
+  domain: Asset Management
+  control: AM 2 Management of Asset
+  category: Basic
+  service_provider: true
+  uae_ia: T1.2.4
+  summary: 'Control personal devices used for work: assess the risk, authorise use, get signed agreements and keep
+    entity data off them.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 3.1
+  name: Information Classification
+  domain: Asset Management
+  control: AM 3 Asset Classification & Labelling
+  category: Basic
+  service_provider: true
+  uae_ia: T1.3.1, T1.3.2
+  summary: Classify information by criticality under one entity-wide scheme, label it, and reclassify when its value
+    or environment changes.
+  coverage: partial
+  checks:
+    aws:
+    - macie_is_enabled
+    - macie_automated_sensitive_data_discovery_enabled
+  rationale: Amazon Macie discovers and classifies personal and health data stored in S3, which supports finding
+    what needs the highest classification. The scheme itself, labelling and data outside S3 are manual.
+
+- id: AM 3.2
+  name: Interpretation of External Entities Classification Scheme
+  domain: Asset Management
+  control: AM 3 Asset Classification & Labelling
+  category: Transitional
+  service_provider: false
+  uae_ia: T1.3.1
+  summary: Interpret classification schemes of information received from others and protect it accordingly.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: AM 3.3
+  name: Asset Tagging
+  domain: Asset Management
+  control: AM 3 Asset Classification & Labelling
+  category: Transitional
+  service_provider: false
+  summary: Tag assets with unique identifiers before they are deployed, for tracking and accountability.
+  coverage: partial
+  checks:
+    aws:
+    - organizations_tags_policies_enabled_and_attached
+  rationale: An attached AWS Organizations tag policy standardises the tags applied to cloud resources. It does
+    not prove every resource is tagged, and physical asset tags are outside the scan.
+
+- id: AM 4.1
+  name: Handling Procedures
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Basic
+  service_provider: false
+  uae_ia: T1.3.3
+  summary: Define handling rules for each classification level, covering access, processing, storage, sharing, printing
+    and disposal.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: AM 4.2
+  name: Management of Removable Media
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Basic
+  service_provider: true
+  uae_ia: T1.4.1
+  summary: Manage removable media through its lifecycle and allow it only with a business justification.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 4.3
+  name: Access Allocation for Medical Devices
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Basic
+  service_provider: true
+  summary: Allow only qualified, authorised roles to operate medical devices, and secure the devices according to
+    risk.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 4.4
+  name: Security of Information within Medical Devices
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Transitional
+  service_provider: true
+  summary: 'Protect health data held on medical devices: encrypt it, secure device communications and move valuable
+    copies to secure storage.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 4.5
+  name: Communication Facility for Medical Devices
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Transitional
+  service_provider: false
+  summary: Prefer wired over wireless connections for medical devices wherever a wired option exists.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 4.6
+  name: Removable Media Security
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Advanced
+  service_provider: false
+  uae_ia: T1.4.1
+  summary: Use a tool that governs and watches USB and other portable storage, with encrypted content and fingerprint
+    or similar access.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 4.7
+  name: Removal and Movement of Information Assets
+  domain: Asset Management
+  control: AM 4 Asset Handling
+  category: Transitional
+  service_provider: true
+  uae_ia: T2.3.7
+  summary: Authorise and record every removal, move or transfer of information, equipment and medical devices.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AM 5.1
+  name: Information Asset Secure Disposal
+  domain: Asset Management
+  control: AM 5 Asset Disposal
+  category: Basic
+  service_provider: true
+  uae_ia: T2.3.6
+  summary: Dispose of assets beyond recovery when no longer needed, after checking retention rules and removing
+    identifiable health data.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Secure disposal of media and devices is a physical and procedural activity. For cloud storage, media
+    sanitisation is AWS's responsibility.
+
+- id: AM 5.2
+  name: Records on Disposal
+  domain: Asset Management
+  control: AM 5 Asset Disposal
+  category: Transitional
+  service_provider: false
+  uae_ia: T2.3.6, T.1.4.2
+  summary: Keep disposal records showing owner, media, classification, method, reason, evidence of data removal
+    and who authorised it.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: PE 1.1
+  name: Physical and Environmental Security Policy
+  domain: Physical and Environmental Security
+  control: PE 1 Physical and Environmental Security Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T2.1.1, T2.3.5
+  summary: Keep an approved physical and environmental security policy that covers hazards, classification of assets
+    and medical equipment.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.1
+  name: Physical Security Perimeter
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Basic
+  service_provider: true
+  uae_ia: T2.2.1
+  summary: Define security perimeters around secure areas and protect them in proportion to the risk.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.2
+  name: Private Areas
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Advanced
+  service_provider: false
+  summary: Provide private areas for confidential discussions.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.3
+  name: Secure Areas Control Measures
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Basic
+  service_provider: false
+  uae_ia: T2.2.2, T2.2.5
+  summary: Restrict secure areas to authorised people, authenticate and log entry, escort visitors and keep CCTV
+    footage.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.4
+  name: Ownership of Secure Areas
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Transitional
+  service_provider: false
+  summary: Name an owner for each secure area who reviews access logs and footage and manages keys.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.5
+  name: Protection against External & Environmental Threats
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Basic
+  service_provider: true
+  uae_ia: T2.2.4
+  summary: Protect facilities against fire, flood and other environmental threats with suitable detection, suppression
+    and fallback.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 2.6
+  name: Deliver and Loading Areas
+  domain: Physical and Environmental Security
+  control: PE 2 Secure Areas
+  category: Basic
+  service_provider: false
+  uae_ia: T2.2.6
+  summary: Separate delivery and loading areas and inspect and register materials coming in and going out.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 3.1
+  name: Equipment Siting and Protection
+  domain: Physical and Environmental Security
+  control: PE 3 Equipment Security
+  category: Basic
+  service_provider: true
+  uae_ia: T2.3.1, T2.3.8
+  summary: Position and protect equipment and medical devices against environmental and physical risks.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 3.2
+  name: Standard operating procedure for equipment’s
+  domain: Physical and Environmental Security
+  control: PE 3 Equipment Security
+  category: Advanced
+  service_provider: true
+  summary: Keep operating and maintenance procedures and up-to-date maintenance records for equipment.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 3.3
+  name: Cabling Security
+  domain: Physical and Environmental Security
+  control: PE 3 Equipment Security
+  category: Basic
+  service_provider: false
+  uae_ia: T2.3.3
+  summary: Protect power and data cabling from damage and interception and keep it separated.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 3.4
+  name: Security of Equipment Off Site
+  domain: Physical and Environmental Security
+  control: PE 3 Equipment Security
+  category: Transitional
+  service_provider: true
+  uae_ia: T2.3.5, T2.3.7
+  summary: Authorise and protect equipment used off site and keep its chain of custody.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: PE 3.5
+  name: Clear Desk & Clear Screen Policy
+  domain: Physical and Environmental Security
+  control: PE 3 Equipment Security
+  category: Basic
+  service_provider: false
+  uae_ia: T2.3.9
+  summary: Require staff to clear desks and lock screens so that patient data is not exposed when they step away.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Physical and environmental protection is verified on site. For cloud workloads the data-centre side
+    belongs to AWS under the shared responsibility model and is evidenced through AWS's audit reports, not through
+    a configuration scan.
+
+- id: AC 1.1
+  name: Access Control Policy
+  domain: Access Control
+  control: AC 1 Access Control Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T5.1.1
+  summary: Keep an approved access control policy based on need-to-know and roles, covering granting, approval,
+    revocation, review and passwords.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: AC 2.1
+  name: User Registration and De- Registration
+  domain: Access Control
+  control: AC 2 User Access Management
+  category: Basic
+  service_provider: true
+  uae_ia: T5.2.1
+  summary: Register and remove users through a formal process, give everyone a unique account, avoid shared accounts
+    and disable inactive ones.
+  coverage: partial
+  checks:
+    aws:
+    - iam_user_console_access_unused
+    - iam_user_accesskey_unused
+    - iam_avoid_root_usage
+  rationale: The unused-credential checks show that IAM users inactive past the configured period are disabled,
+    matching the requirement to deactivate accounts after a defined inactivity; set the period to the entity's own
+    value. Avoiding the root user removes the account's one inherently shared identity. The registration workflow
+    itself is manual.
+
+- id: AC 2.2
+  name: Privilege Management
+  domain: Access Control
+  control: AC 2 User Access Management
+  category: Basic
+  service_provider: true
+  uae_ia: T5.2.2
+  summary: Grant least privilege, keep admin accounts for admin work, never hard-code service credentials, and require
+    MFA for privileged and remote access.
+  coverage: partial
+  checks:
+    aws:
+    - iam_root_mfa_enabled
+    - iam_user_mfa_enabled_console_access
+    - iam_administrator_access_with_mfa
+    - iam_aws_attached_policy_no_administrative_privileges
+    - iam_customer_attached_policy_no_administrative_privileges
+    - iam_inline_policy_no_administrative_privileges
+    - iam_policy_allows_privilege_escalation
+    - iam_inline_policy_allows_privilege_escalation
+    - iam_policy_attached_only_to_group_or_roles
+    - iam_avoid_root_usage
+    - awslambda_function_no_secrets_in_variables
+    - awslambda_function_no_secrets_in_code
+    - ec2_instance_secrets_user_data
+    - ec2_launch_template_no_secrets
+    - cloudformation_stack_outputs_find_secrets
+    - ssm_document_secrets
+    - codebuild_project_no_secrets_in_variables
+    - ec2_client_vpn_endpoint_connection_logging_enabled
+  rationale: MFA checks cover the root user, console users and administrators. Policy checks flag full '*:*' admin
+    rights and privilege-escalation paths, and that permissions are granted through groups or roles. Secret-scanning
+    checks look for credentials hard-coded in Lambda, EC2 user data, launch templates, CloudFormation outputs, SSM
+    documents and CodeBuild. Client VPN connection logging shows remote access is monitored. Approval records and
+    need-to-know decisions are manual.
+
+- id: AC 2.3
+  name: Use and Management of Security Credential
+  domain: Access Control
+  control: AC 2 User Access Management
+  category: Basic
+  service_provider: true
+  uae_ia: T5.2.3, T5.3.1, T5.5.3
+  summary: 'Manage credentials securely: change defaults, store passwords hashed, enforce complex passwords, rotate
+    them, lock out repeated failures and keep history.'
+  coverage: partial
+  checks:
+    aws:
+    - iam_password_policy_lowercase
+    - iam_password_policy_uppercase
+    - iam_password_policy_number
+    - iam_password_policy_symbol
+    - cognito_user_pool_password_policy_lowercase
+    - cognito_user_pool_password_policy_uppercase
+    - cognito_user_pool_password_policy_number
+    - cognito_user_pool_password_policy_symbol
+    - secretsmanager_automatic_rotation_enabled
+  rationale: 'The IAM and Cognito password checks match the required character classes exactly. Prowler''s length
+    check demands 14 characters and its reuse check 24 previous passwords, both stricter than ADHICS (12 and 3),
+    so they are left out: their failure would not mean an ADHICS gap. Secrets Manager rotation shows service credentials
+    change periodically. Lockout after 5 attempts, default credentials and hashing are manual.'
+
+- id: AC 3.1
+  name: Access Control for Portable and Medical Devices
+  domain: Access Control
+  control: AC 3 Equipment and Devices Access Control
+  category: Transitional
+  service_provider: true
+  uae_ia: T5.7.1
+  summary: Restrict removable media, portable and medical devices to authorised roles and encrypt media holding
+    confidential data.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: AC 3.2
+  name: Access Control for Assets and Equipment in Teleworking Sites
+  domain: Access Control
+  control: AC 3 Equipment and Devices Access Control
+  category: Transitional
+  service_provider: true
+  uae_ia: T5.7.2
+  summary: Authenticate and authorise access from teleworking sites, protect health data there and keep an inventory
+    of assets used.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Teleworking controls depend on endpoints and home networks, which the AWS control plane does not see.
+
+- id: AC 3.3
+  name: Telehealth Security
+  domain: Access Control
+  control: AC 3 Equipment and Devices Access Control
+  category: Basic
+  service_provider: true
+  summary: Meet the DoH telemedicine standard's security and privacy requirements when delivering telehealth.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Compliance with a separate DoH standard needs its own assessment.
+
+- id: AC 4.1
+  name: Review of User Access Rights
+  domain: Access Control
+  control: AC 4 Access Reviews
+  category: Basic
+  service_provider: true
+  uae_ia: T5.2.4
+  summary: Check every user's access rights on a schedule, yearly as a minimum, and keep a current record of who
+    can access what.
+  coverage: partial
+  checks:
+    aws:
+    - accessanalyzer_enabled
+  rationale: IAM Access Analyzer reports resources shared outside the account and unused access, which are inputs
+    to a review. Holding the yearly review and its sign-off is manual.
+
+- id: AC 5.1
+  name: Access to Network and Network Services
+  domain: Access Control
+  control: AC 5 Network Access Control
+  category: Basic
+  service_provider: true
+  uae_ia: T5.4.1, T5.4.2, T5.4.5
+  summary: Grant network access by rule and need, use secure channels for remote access, and detect unauthorised
+    equipment.
+  coverage: partial
+  checks:
+    aws:
+    - ec2_securitygroup_allow_ingress_from_internet_to_all_ports
+    - ec2_securitygroup_allow_ingress_from_internet_to_any_port
+    - ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22
+    - ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389
+    - ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports
+    - ec2_networkacl_allow_ingress_any_port
+    - ec2_securitygroup_default_restrict_traffic
+  rationale: Security group and network ACL checks show cloud network access is not open to the whole internet,
+    including remote-admin ports SSH and RDP. Detecting unauthorised devices on the entity's own network is manual.
+
+- id: AC 5.2
+  name: Equipment Identification in Network
+  domain: Access Control
+  control: AC 5 Network Access Control
+  category: Advanced
+  service_provider: false
+  uae_ia: T5.4.3
+  summary: Identify all equipment connected to the network and detect unauthorised devices automatically.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This targets devices on the entity's own networks (clinics, wards, offices). In a cloud VPC there are
+    no unmanaged devices to discover.
+
+- id: AC 5.3
+  name: Remote Diagnostic and Configuration Protection
+  domain: Access Control
+  control: AC 5 Network Access Control
+  category: Advanced
+  service_provider: false
+  uae_ia: T5.4.4
+  summary: Allow only approved ports and tools for diagnostics and configuration, disable the rest, and restrict
+    remote troubleshooting to authorised roles.
+  coverage: partial
+  checks:
+    aws:
+    - ec2_instance_port_ssh_exposed_to_internet
+    - ec2_instance_port_rdp_exposed_to_internet
+    - ec2_instance_port_telnet_exposed_to_internet
+  rationale: These checks show remote administration ports on instances are not reachable from the internet. The
+    list of approved diagnostic tools and authorised workstations is manual.
+
+- id: AC 5.4
+  name: Network Routing Control
+  domain: Access Control
+  control: AC 5 Network Access Control
+  category: Transitional
+  service_provider: true
+  uae_ia: T5.4.6
+  summary: Control network routing, separate internal from internet-facing systems, use perimeter firewalls and
+    monitor traffic for malicious content.
+  coverage: partial
+  checks:
+    aws:
+    - vpc_subnet_separate_private_public
+    - vpc_subnet_no_public_ip_by_default
+    - ec2_instance_public_ip
+    - rds_instance_no_public_access
+    - networkfirewall_in_all_vpc
+    - vpc_peering_routing_tables_with_least_privilege
+    - vpc_flow_logs_enabled
+    - guardduty_is_enabled
+    - cloudwatch_changes_to_network_route_tables_alarm_configured
+  rationale: Subnet, public-IP and database exposure checks show internal systems are separated from the internet.
+    Network Firewall shows a perimeter device in each VPC. Least-privilege peering routes and route-table change
+    alarms support routing protection. Flow logs and GuardDuty monitor traffic for malicious activity. Covert-channel
+    scans and rule reviews are manual.
+
+- id: AC 5.5
+  name: Wireless Access
+  domain: Access Control
+  control: AC 5 Network Access Control
+  category: Transitional
+  service_provider: false
+  uae_ia: T5.4.7
+  summary: 'Secure wireless access: hide internal networks, authorise wireless use and admit only trusted devices.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Wireless networks are on the entity's premises, outside the AWS control plane.
+
+- id: AC 6.1
+  name: Secure Log-On Procedures
+  domain: Access Control
+  control: AC 6 Operating System Access Control
+  category: Basic
+  service_provider: true
+  uae_ia: T5.5.1
+  summary: Require authentication on systems holding health data, lock idle sessions, end inactive sessions and
+    show a logon banner.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Session locking, timeouts and banners are set in operating systems and applications, which a cloud
+    configuration scan does not inspect.
+
+- id: AC 6.2
+  name: User Identification and Authentication
+  domain: Access Control
+  control: AC 6 Operating System Access Control
+  category: Basic
+  service_provider: true
+  uae_ia: T5.5.2
+  summary: Give each user a unique ID and log their activity against it.
+  coverage: partial
+  checks:
+    aws:
+    - cloudtrail_multi_region_enabled
+    - cloudtrail_multi_region_enabled_logging_management_events
+    - iam_avoid_root_usage
+  rationale: CloudTrail in every region records AWS API activity against the calling identity. Avoiding the shared
+    root user keeps actions attributable to individuals. Application-level user IDs are manual.
+
+- id: AC 6.3
+  name: Use of System Utilities
+  domain: Access Control
+  control: AC 6 Operating System Access Control
+  category: Advanced
+  service_provider: false
+  uae_ia: T5.5.4
+  summary: Restrict, authorise, inventory and monitor tools that can override system and application controls.
+  coverage: partial
+  checks:
+    aws:
+    - iam_policy_cloudshell_admin_not_attached
+  rationale: AWS CloudShell gives a full command line inside the account; the check shows nobody holds its full-access
+    policy. Other powerful utilities on servers must be inventoried manually.
+
+- id: CO 1.1
+  name: Communication and Operation Management Policy
+  domain: Communications and Operations Management
+  control: CO 1 Communications and Operations Management Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T4.1.1
+  summary: Keep an approved operations and communications policy covering duties, configuration, change, capacity,
+    malware, backup, network, logging and patching.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: CO 2.1
+  name: Baseline Configuration
+  domain: Communications and Operations Management
+  control: CO 2 Operational Procedures and Responsibilities
+  category: Transitional
+  service_provider: true
+  uae_ia: T3.2.1
+  summary: Define hardening baselines for systems, virtual machines and devices, based on vendor guidance and good
+    practice, and keep them current.
+  coverage: partial
+  checks:
+    aws:
+    - securityhub_enabled
+    - config_recorder_all_regions_enabled
+    - ec2_instance_imdsv2_enabled
+  rationale: Security Hub with standards enabled measures cloud resources against published baselines; AWS Config
+    records configuration so drift is visible; IMDSv2 is a concrete hardening setting for instances. Baselines for
+    devices and operating systems are manual.
+
+- id: CO 2.2
+  name: Documented Operating Procedure
+  domain: Communications and Operations Management
+  control: CO 2 Operational Procedures and Responsibilities
+  category: Advanced
+  service_provider: false
+  uae_ia: T3.2.2
+  summary: Document operating procedures for administering and maintaining systems, devices and cloud solutions,
+    with current diagrams.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: CO 2.3
+  name: Change Management
+  domain: Communications and Operations Management
+  control: CO 2 Operational Procedures and Responsibilities
+  category: Transitional
+  service_provider: false
+  uae_ia: T3.2.3, T.7.6.1, T7.6.3, T7.6.2
+  summary: Manage changes through a change board and a defined process with testing, approval, rollback, monitoring
+    and records.
+  coverage: partial
+  checks:
+    aws:
+    - config_recorder_all_regions_enabled
+    - cloudtrail_multi_region_enabled
+    - cloudwatch_log_metric_filter_and_alarm_for_aws_config_configuration_changes_enabled
+    - cloudwatch_log_metric_filter_policy_changes
+    - cloudwatch_log_metric_filter_security_group_changes
+  rationale: AWS Config and CloudTrail keep a record of every configuration change, supporting monitoring and change
+    records; alarms on IAM policy, security group and Config changes surface unexpected changes. Approval and the
+    change board are manual.
+
+- id: CO 2.4
+  name: Separation of Test, Development and Operational Environment
+  domain: Communications and Operations Management
+  control: CO 2 Operational Procedures and Responsibilities
+  category: Transitional
+  service_provider: true
+  uae_ia: T3.2.5
+  summary: Keep development, test, staging and production separate, keep real patient data out of testing and test
+    changes before release.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: AWS has no setting that labels an account or VPC as production or test, so separation of environments
+    cannot be proven by a scan. Separate AWS accounts per environment is the usual way to evidence it.
+
+- id: CO 3.1
+  name: Capacity Management
+  domain: Communications and Operations Management
+  control: CO 3 Planning and Acceptance
+  category: Advanced
+  service_provider: false
+  uae_ia: T3.3.1
+  summary: Plan and monitor capacity, stress-test systems, set capacity thresholds with escalation and retire what
+    is not needed.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Capacity planning and stress testing are operational activities with no matching configuration check.
+
+- id: CO 3.2
+  name: System Acceptance and Testing
+  domain: Communications and Operations Management
+  control: CO 3 Planning and Acceptance
+  category: Transitional
+  service_provider: true
+  uae_ia: T3.3.2
+  summary: Set acceptance criteria and tests for new systems and changes, never test in production and remove test
+    data before go-live.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: CO 4.1
+  name: Controls Against Malware
+  domain: Communications and Operations Management
+  control: CO 4 Malware Protection
+  category: Transitional
+  service_provider: true
+  uae_ia: T3.4.1
+  summary: Protect all systems, including cloud workloads, against malware with current, real-time, alerting protection
+    and regular scans.
+  coverage: partial
+  checks:
+    aws:
+    - guardduty_is_enabled
+    - guardduty_ec2_malware_protection_enabled
+    - guardduty_runtime_monitoring_enabled
+  rationale: GuardDuty provides threat detection with alerts, its EC2 malware protection scans instance volumes,
+    and runtime monitoring watches workloads as they run. Endpoint antivirus, removable media and software allow-listing
+    are manual.
+
+- id: CO 4.2
+  name: Gateway Level Protection for Malware
+  domain: Communications and Operations Management
+  control: CO 4 Malware Protection
+  category: Advanced
+  service_provider: false
+  uae_ia: T3.4.1
+  summary: Protect web and email gateways against malware, including email authentication against phishing and spam.
+  coverage: partial
+  checks:
+    aws:
+    - ses_identity_dkim_enabled
+  rationale: DKIM signing on Amazon SES identities is an email authentication measure for mail the entity sends.
+    Inbound mail and web filtering usually run in other products and are manual.
+
+- id: CO 5.1
+  name: Backup Management
+  domain: Communications and Operations Management
+  control: CO 5 Backup and Archival
+  category: Basic
+  service_provider: true
+  uae_ia: T3.5.1
+  summary: Back up essential systems and data, protect the backups, keep them apart from the live environment and
+    test restores.
+  coverage: partial
+  checks:
+    aws:
+    - backup_plans_exist
+    - backup_vaults_exist
+    - backup_vaults_encrypted
+    - backup_recovery_point_encrypted
+    - backup_vaults_lock_enabled
+    - rds_instance_backup_enabled
+    - rds_instance_protected_by_backup_plan
+    - dynamodb_tables_pitr_enabled
+    - efs_have_backup_enabled
+    - ec2_ebs_volume_protected_by_backup_plan
+  rationale: AWS Backup checks show plans and vaults exist and that backups are encrypted; Vault Lock keeps backups
+    from being deleted or changed from the live environment. Service checks show databases, tables, file systems
+    and volumes are actually backed up. Restore testing and recovery objectives are manual.
+
+- id: CO 5.2
+  name: Archival Requirements
+  domain: Communications and Operations Management
+  control: CO 5 Backup and Archival
+  category: Advanced
+  service_provider: true
+  uae_ia: T3.5.1
+  summary: Define retention and archival rules, preserve archived data and destroy it once retention ends, keeping
+    records.
+  coverage: partial
+  checks:
+    aws:
+    - s3_bucket_lifecycle_enabled
+    - s3_bucket_object_lock
+  rationale: S3 lifecycle rules automate archival and expiry; Object Lock preserves archived objects unchanged for
+    a set period. The retention schedule and destruction records are manual.
+
+- id: CO 6.1
+  name: Logging and Monitoring Procedures
+  domain: Communications and Operations Management
+  control: CO 6 Logging and Monitoring
+  category: Advanced
+  service_provider: true
+  uae_ia: T3.6.1, T3.6.2
+  summary: Log activity on all critical systems, monitor it in real time or regularly, alert on defined events and
+    protect logs from tampering.
+  coverage: partial
+  checks:
+    aws:
+    - cloudtrail_multi_region_enabled
+    - cloudtrail_multi_region_enabled_logging_management_events
+    - cloudtrail_log_file_validation_enabled
+    - cloudtrail_kms_encryption_enabled
+    - cloudtrail_logs_s3_bucket_is_not_publicly_accessible
+    - cloudtrail_cloudwatch_logging_enabled
+    - vpc_flow_logs_enabled
+    - s3_bucket_server_access_logging_enabled
+    - apigateway_restapi_logging_enabled
+    - wafv2_webacl_logging_enabled
+    - cloudwatch_log_metric_filter_unauthorized_api_calls
+    - cloudwatch_log_metric_filter_authentication_failures
+    - cloudwatch_log_metric_filter_root_usage
+    - cloudwatch_log_metric_filter_sign_in_without_mfa
+  rationale: CloudTrail, VPC flow logs, S3 access logs, API Gateway and WAF logging show the cloud generates logs.
+    Log file validation, KMS encryption and a private trail bucket protect them from tampering. Delivery to CloudWatch
+    with alarms on unauthorised calls, failed logins, root use and sign-in without MFA shows alerting. Review frequency
+    and response roles are manual.
+
+- id: CO 6.2
+  name: Preservation of Log Information
+  domain: Communications and Operations Management
+  control: CO 6 Logging and Monitoring
+  category: Advanced
+  service_provider: false
+  uae_ia: T3.6.4
+  summary: Keep logs in a protected central system run by people outside operations, correlate them for threats
+    and retain them as required.
+  coverage: partial
+  checks:
+    aws:
+    - cloudtrail_cloudwatch_logging_enabled
+    - cloudwatch_log_group_retention_policy_specific_days_enabled
+    - cloudwatch_log_group_kms_encryption_enabled
+    - cloudwatch_log_group_not_publicly_accessible
+    - securityhub_enabled
+  rationale: Central delivery to CloudWatch Logs, encrypted and not public, with a retention period at least the
+    configured minimum (set it to the entity's retention rule). Security Hub aggregates and correlates findings.
+    Separation of the log team from operations is manual.
+
+- id: CO 6.3
+  name: Clock Synchronization
+  domain: Communications and Operations Management
+  control: CO 6 Logging and Monitoring
+  category: Basic
+  service_provider: false
+  uae_ia: T3.6.7
+  summary: Synchronise clocks on all systems and devices to an agreed time source and check them regularly.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: AWS provides a time service, but whether each operating system and device uses it is not visible from
+    the AWS control plane.
+
+- id: CO 6.4
+  name: Information Leakage
+  domain: Communications and Operations Management
+  control: CO 6 Logging and Monitoring
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.6.4
+  summary: Use data leakage prevention to stop health information leaving systems, networks and devices.
+  coverage: partial
+  checks:
+    aws:
+    - macie_is_enabled
+    - macie_automated_sensitive_data_discovery_enabled
+    - s3_account_level_public_access_blocks
+    - cloudwatch_log_group_data_protection_policy_configured
+  rationale: Macie finds sensitive data in S3, account-level Block Public Access stops buckets from being made public,
+    and CloudWatch Logs data protection policies mask sensitive data in logs. Endpoint and email DLP are manual.
+
+- id: CO 7.1
+  name: Technical Vulnerability Assessment and Penetration Testing
+  domain: Communications and Operations Management
+  control: CO 7 Security Assessment and Vulnerability Management
+  category: Advanced
+  service_provider: true
+  uae_ia: T7.7.1
+  summary: Run yearly independent vulnerability assessments and penetration tests, test changes before release and
+    track fixes to agreed deadlines.
+  coverage: partial
+  checks:
+    aws:
+    - inspector2_is_enabled
+    - inspector2_active_findings_within_max_age
+    - ecr_registry_scan_images_on_push_enabled
+  rationale: Inspector scans instances, container images and Lambda functions for vulnerabilities; its finding-age
+    check shows fixes land within the configured deadline (set it to the entity's own); ECR scans images when pushed.
+    Penetration tests and DoH assessments are manual.
+
+- id: CO 7.2
+  name: Security of Assessment Data
+  domain: Communications and Operations Management
+  control: CO 7 Security Assessment and Vulnerability Management
+  category: Advanced
+  service_provider: true
+  uae_ia: T7.7.1
+  summary: Make sure assessors hold assessment data only during the engagement and erase it afterwards.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: CO 8.1
+  name: Patch Management Procedure
+  domain: Communications and Operations Management
+  control: CO 8 Patch Management
+  category: Basic
+  service_provider: true
+  summary: Patch systems and devices promptly from trusted sources, test patches first, retire obsolete technology
+    and verify patch status.
+  coverage: partial
+  checks:
+    aws:
+    - ssm_managed_compliant_patching
+    - ec2_instance_managed_by_ssm
+    - awslambda_function_using_supported_runtimes
+    - rds_instance_deprecated_engine_version
+    - eks_cluster_uses_a_supported_version
+    - rds_instance_minor_version_upgrade_enabled
+  rationale: Systems Manager shows instances are managed and compliant with their patch baseline; runtime and engine
+    version checks show no obsolete Lambda runtimes, database engines or Kubernetes versions; minor upgrades apply
+    automatically to databases. Device firmware and staged roll-out are manual.
+
+- id: CO 8.2
+  name: Tracking of Patches
+  domain: Communications and Operations Management
+  control: CO 8 Patch Management
+  category: Advanced
+  service_provider: false
+  summary: Track patches and updates with a dedicated mechanism.
+  coverage: partial
+  checks:
+    aws:
+    - ssm_managed_compliant_patching
+    - ec2_instance_managed_by_ssm
+  rationale: Systems Manager Patch Manager records patch compliance per managed instance, which is a tracking mechanism
+    for cloud servers.
+
+- id: CO 9.1
+  name: Information Exchange Procedures
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Transitional
+  service_provider: false
+  uae_ia: T4.2.1
+  summary: Define procedures that protect information during exchange and transfer, based on its classification.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: CO 9.2
+  name: Secure Practices for Information Exchange
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Basic
+  service_provider: true
+  uae_ia: T4.2.2
+  summary: 'Exchange health information securely: no email to third parties, connect to Malaffi, keep data in the
+    UAE and encrypt critical transfers.'
+  coverage: partial
+  checks:
+    aws:
+    - organizations_scp_check_deny_regions
+    - s3_bucket_secure_transport_policy
+  config_requirements:
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: subset
+    Value:
+    - me-central-1
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: superset
+    Value:
+    - me-central-1
+  rationale: The region policy check, with this pack's guardrail forcing the allowed regions to exactly the UAE
+    region, shows the organisation blocks AWS use outside the UAE. Note the check passes when the policy includes
+    the configured region, so confirm the policy denies every other region. Secure-transport bucket policies refuse
+    unencrypted transfers. Email practice and Malaffi integration are manual.
+
+- id: CO 9.3
+  name: Information Exchange Agreements
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Basic
+  service_provider: true
+  uae_ia: T4.2.2
+  summary: 'Agree exchange terms with external parties before sharing: security requirements, roles, NDAs, incident
+    notice and right to audit.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: CO 9.4
+  name: Physical Media in Transit
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Basic
+  service_provider: true
+  uae_ia: T4.2.3
+  summary: Label, track, encrypt and use trusted couriers for physical media in transit.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about medical devices, endpoints or removable media, which are outside the AWS control
+    plane.
+
+- id: CO 9.5
+  name: Restrict usage of Public Domain Email
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Basic
+  service_provider: true
+  summary: Use only official email addresses on UAE domains, never public email services, for official work.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Email domains are an organisational and mail-system setting outside AWS configuration.
+
+- id: CO 9.6
+  name: Electronic Messaging Protection
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Transitional
+  service_provider: false
+  uae_ia: T4.2.4
+  summary: 'Protect electronic messaging: classify channels, limit forwarding to outside addresses, use legal signatures
+    and train staff.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Messaging controls live in mail and chat platforms, not in the AWS control plane.
+
+- id: CO 9.7
+  name: Secure Transfer across Business Information System
+  domain: Communications and Operations Management
+  control: CO 9 Information Exchange
+  category: Advanced
+  service_provider: true
+  uae_ia: T4.2.5
+  summary: Protect every integration between business systems, EMR and medical devices with encryption, secure protocols
+    or dedicated links.
+  coverage: partial
+  checks:
+    aws:
+    - elbv2_ssl_listeners
+    - elbv2_insecure_ssl_ciphers
+    - elb_ssl_listeners
+    - elb_insecure_ssl_ciphers
+    - cloudfront_distributions_https_enabled
+    - rds_instance_transport_encrypted
+    - sns_subscription_not_using_http_endpoints
+    - dms_endpoint_ssl_enabled
+    - kafka_cluster_in_transit_encryption_enabled
+    - elasticache_redis_cluster_in_transit_encryption_enabled
+    - opensearch_service_domains_node_to_node_encryption_enabled
+  rationale: Load balancer, CloudFront, database, messaging, migration, streaming, cache and search checks show
+    integrations inside AWS use TLS with secure policies. Device-side encryption and the inventory of integration
+    points are manual.
+
+- id: CO 10.1
+  name: Security of Electronic Commerce Services
+  domain: Communications and Operations Management
+  control: CO 10 Electronic Commerce
+  category: Transitional
+  service_provider: true
+  uae_ia: T4.3.1
+  summary: Protect online services that run over public networks against fraud, disclosure and tampering, with agreed
+    partner security terms.
+  coverage: partial
+  checks:
+    aws:
+    - elbv2_ssl_listeners
+    - elbv2_insecure_ssl_ciphers
+    - cloudfront_distributions_https_enabled
+    - cloudfront_distributions_using_deprecated_ssl_protocols
+  rationale: HTTPS-only listeners and distributions with current TLS protect information crossing public networks.
+    The service list and partner agreements are manual.
+
+- id: CO 10.2
+  name: Online Transaction
+  domain: Communications and Operations Management
+  control: CO 10 Electronic Commerce
+  category: Transitional
+  service_provider: true
+  uae_ia: T4.3.2
+  summary: Make sure online transactions arrive complete, at the right place, unaltered, unread by others and not
+    replayed.
+  coverage: partial
+  checks:
+    aws:
+    - elbv2_ssl_listeners
+    - elbv2_insecure_ssl_ciphers
+    - cloudfront_distributions_https_enabled
+  rationale: TLS on the public entry points protects transactions against tampering and disclosure in transit. Replay
+    and duplicate handling belong to the application and are manual.
+
+- id: CO 10.3
+  name: Publicly Available Information
+  domain: Communications and Operations Management
+  control: CO 10 Electronic Commerce
+  category: Advanced
+  service_provider: false
+  uae_ia: T4.3.3
+  summary: Publish only approved, sanitised information on public systems and protect it from unauthorised change.
+  coverage: partial
+  checks:
+    aws:
+    - s3_account_level_public_access_blocks
+    - s3_bucket_public_access
+    - s3_bucket_policy_public_write_access
+    - s3_bucket_public_write_acl
+    - ec2_ami_public
+    - ec2_ebs_public_snapshot
+    - rds_snapshots_public_access
+  rationale: These checks show storage, machine images and snapshots are not publicly readable or writable, so non-public
+    data is not exposed by accident. The publishing approval process is manual.
+
+- id: CO 11.1
+  name: Connectivity to Information Sharing Platforms
+  domain: Communications and Operations Management
+  control: CO 11 Information Sharing Platforms
+  category: Advanced
+  service_provider: false
+  uae_ia: T4.4.1, T4.4.2
+  summary: Connect securely to information sharing platforms, with a list of platforms and security requirements
+    for each.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Connections to sector platforms such as Malaffi are governed by agreements and platform-side controls,
+    not AWS configuration.
+
+- id: CO 12.1
+  name: Network Controls
+  domain: Communications and Operations Management
+  control: CO 12 Network Security Management
+  category: Basic
+  service_provider: true
+  uae_ia: T4.5.1
+  summary: Document and protect all networks, allow only secure protocols and the minimum ports, and monitor network
+    threats.
+  coverage: partial
+  checks:
+    aws:
+    - ec2_instance_port_ftp_exposed_to_internet
+    - ec2_instance_port_telnet_exposed_to_internet
+    - ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_telnet_23
+    - ec2_securitygroup_allow_ingress_from_internet_to_high_risk_tcp_ports
+    - ec2_securitygroup_allow_ingress_from_internet_to_all_ports
+    - guardduty_is_enabled
+  rationale: The checks show insecure protocols such as FTP and Telnet and other high-risk ports are not open to
+    the internet, and GuardDuty monitors for network threats. Network documentation and diagrams are manual.
+
+- id: CO 12.2
+  name: Segregation in Networks
+  domain: Communications and Operations Management
+  control: CO 12 Network Security Management
+  category: Transitional
+  service_provider: false
+  uae_ia: T4.5.3
+  summary: Segregate networks by criticality into controlled zones, separating medical-device networks from corporate
+    ones.
+  coverage: partial
+  checks:
+    aws:
+    - vpc_subnet_separate_private_public
+    - ec2_securitygroup_default_restrict_traffic
+    - vpc_peering_routing_tables_with_least_privilege
+    - ec2_transitgateway_auto_accept_vpc_attachments
+  rationale: Separate public and private subnets, a closed default security group, least-privilege peering routes
+    and no automatic Transit Gateway attachments show cloud networks are segmented with controlled paths. On-premises
+    device networks are manual.
+
+- id: CO 12.3
+  name: Security of Wireless Networks
+  domain: Communications and Operations Management
+  control: CO 12 Network Security Management
+  category: Basic
+  service_provider: false
+  uae_ia: T4.5.4
+  summary: Protect wireless networks with site surveys, strong authentication and encryption, and isolate guest
+    access.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Wireless networks are on the entity's premises, outside the AWS control plane.
+
+- id: DP 1.1
+  name: Data Privacy Policy
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Basic
+  service_provider: true
+  summary: Keep an approved data privacy policy covering collection, processing, security, localisation, disclosure,
+    retention and data subjects.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: DP 1.2
+  name: Consent Collection
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Basic
+  service_provider: true
+  summary: Get, record and allow withdrawal of informed consent before processing personal and health data, except
+    where the law allows otherwise.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Consent is captured in applications and records, not in cloud configuration.
+
+- id: DP 1.3
+  name: Lawful, Fair and Transparent Processing Procedures
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Transitional
+  service_provider: true
+  summary: Process personal and health data lawfully and fairly, collect only what is needed, keep it accurate and
+    delete it when no longer needed.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Lawful basis, minimisation and accuracy are decided in processes and applications; no configuration
+    check can evidence them.
+
+- id: DP 1.4
+  name: Technical and organizational measures
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Basic
+  service_provider: true
+  uae_ia: M5.2.4
+  summary: Protect personal and health data with technical and organisational measures, keep it inside the UAE and
+    limit access to people with a care need.
+  coverage: partial
+  checks:
+    aws:
+    - organizations_scp_check_deny_regions
+    - s3_account_level_public_access_blocks
+    - s3_bucket_public_access
+    - rds_instance_no_public_access
+    - rds_snapshots_public_access
+    - ec2_ebs_public_snapshot
+  config_requirements:
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: subset
+    Value:
+    - me-central-1
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: superset
+    Value:
+    - me-central-1
+  rationale: The region policy check, guarded to the UAE region only, supports keeping data in the UAE (confirm
+    the policy denies every other region). Public-access checks show stores holding health data are not exposed.
+    Access limited to people in the UAE or licensed by DoH, and need-based access, are manual.
+
+- id: DP 1.5
+  name: Data Processing Inventory and Data Privacy Impact Assessment (DPIA)
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Advanced
+  service_provider: false
+  summary: Keep an inventory of personal and health data processing and run a privacy impact assessment before high-risk
+    processing.
+  coverage: partial
+  checks:
+    aws:
+    - macie_automated_sensitive_data_discovery_enabled
+  rationale: Macie's automated discovery shows where personal data sits in S3, a useful input to the processing
+    inventory. The inventory and the impact assessment are manual.
+
+- id: DP 1.6
+  name: Data Processors security
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Basic
+  service_provider: true
+  summary: Use only processors with adequate safeguards, put requirements in contracts and have them report sub-contracting
+    and breaches.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: DP 1.7
+  name: Data Breach Management
+  domain: Data Privacy and Protection
+  control: DP 1 Privacy and Protection Practices
+  category: Basic
+  service_provider: true
+  summary: Detect, report and handle personal data breaches, file the DoH breach form within 72 hours and inform
+    affected people when the risk is high.
+  coverage: partial
+  checks:
+    aws:
+    - guardduty_is_enabled
+  rationale: GuardDuty supports detecting the compromises that lead to breaches. Reporting to DoH within 72 hours,
+    evidence and notifying data subjects are manual.
+
+- id: DP 2.1
+  name: Requirement for Appointing Data Protection Officer
+  domain: Data Privacy and Protection
+  control: DP 2 Appointment of Data Protection Officer
+  category: Advanced
+  service_provider: false
+  summary: Appoint a skilled Data Protection Officer without conflicts of interest when processing is large-scale
+    or high-risk.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: DP 3.1
+  name: Protection of data subject rights
+  domain: Data Privacy and Protection
+  control: DP 3 Data Subject Rights
+  category: Transitional
+  service_provider: true
+  summary: Honour data subject requests for access, transfer, correction, deletion, restriction and objection, and
+    log disclosures.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Data subject rights are handled in processes and applications, not in cloud configuration.
+
+- id: CS 1.1
+  name: Cloud Security Policy
+  domain: Cloud Security
+  control: CS 1 Cloud Security Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T6.3.1
+  summary: Keep an approved cloud security policy covering provider selection, security requirements, agreements,
+    roles and data exit.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: CS 1.2
+  name: Cloud Security Controls
+  domain: Cloud Security
+  control: CS 1 Cloud Security Policy
+  category: Transitional
+  service_provider: true
+  uae_ia: T6.3.2
+  summary: Host cloud workloads and backups only in the UAE, block remote support from abroad, encrypt all data
+    with entity-controlled keys and test the controls.
+  coverage: partial
+  checks:
+    aws:
+    - organizations_scp_check_deny_regions
+    - kms_cmk_not_multi_region
+    - kms_cmk_are_used
+    - kms_cmk_rotation_enabled
+    - s3_bucket_kms_encryption
+    - rds_instance_storage_encrypted
+    - ec2_ebs_default_encryption
+    - dynamodb_tables_kms_cmk_encryption_enabled
+    - backup_vaults_encrypted
+    - s3_bucket_secure_transport_policy
+    - elbv2_insecure_ssl_ciphers
+    - cloudtrail_multi_region_enabled
+    - securityhub_enabled
+    - inspector2_is_enabled
+    - backup_plans_exist
+  config_requirements:
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: subset
+    Value:
+    - me-central-1
+  - Provider: aws
+    Check: organizations_scp_check_deny_regions
+    ConfigKey: organizations_enabled_regions
+    Operator: superset
+    Value:
+    - me-central-1
+  rationale: 'Residency: the region policy check, with this pack''s guardrail requiring the allowed regions to be
+    exactly me-central-1, shows AWS use is restricted to the UAE; single-region keys avoid copying key material
+    abroad. The check passes when the policy includes the configured region, so confirm it denies all others; global
+    services such as IAM sit outside regions. Encryption: customer-managed KMS keys, encrypted storage and TLS-only
+    transfers. Standard KMS keys still live in AWS hardware, so meeting ''the provider does not store the keys''
+    needs imported key material or an external key store, which a scan only partly shows. Logging, misconfiguration
+    and vulnerability scanning and backup cover item 13. Multi-tenant isolation contracts, remote support and independent
+    testing are manual.'
+
+- id: TP 1.1
+  name: Third Party Security Policy
+  domain: Third Party Security
+  control: TP 1 Third Party Security Policy
+  category: Basic
+  service_provider: true
+  uae_ia: T6.1.1
+  summary: Keep an approved third-party security policy covering due diligence, management, sub-contracting and
+    agreements.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: TP 2.1
+  name: Third-Party Service Delivery Agreements
+  domain: Third Party Security
+  control: TP 2 Third Party Service Delivery and Monitoring
+  category: Basic
+  service_provider: true
+  uae_ia: T6.2.1
+  summary: Write security, service levels, incident notice, right to audit and exit terms, including data return
+    and deletion, into supplier agreements.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: TP 2.2
+  name: Monitoring and Review of Third- Party Services
+  domain: Third Party Security
+  control: TP 2 Third Party Service Delivery and Monitoring
+  category: Advanced
+  service_provider: false
+  uae_ia: T6.2.2
+  summary: Monitor suppliers' compliance with agreed security requirements through reviews, assessments and audits.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: TP 2.3
+  name: Managing Changes to Third Party Services
+  domain: Third Party Security
+  control: TP 2 Third Party Service Delivery and Monitoring
+  category: Transitional
+  service_provider: false
+  uae_ia: T6.2.3
+  summary: Change supplier agreements only through a formal process that keeps security requirements intact.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: SA 1.1
+  name: Information Systems Acquisition, Development and Maintenance Policy
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 1 Information Systems Acquisition, Development, and Maintenance Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T7.1.1, T7.4.1
+  summary: Keep an approved policy for secure acquisition, development and maintenance of systems, including cryptography
+    expectations.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: SA 2.1
+  name: Security Requirements Analysis and Specification
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 2 Security Requirement of Information Systems and Applications
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.2.1
+  summary: Build security into the design of new systems and changes, with approved requirements, secure coding
+    and no development work outside the UAE.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Security design and where development happens are process questions; a cloud scan cannot see where
+    developers work.
+
+- id: SA 2.2
+  name: Developer Training
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 2 Security Requirement of Information Systems and Applications
+  category: Advanced
+  service_provider: false
+  uae_ia: T7.2.2
+  summary: Train developers in security before they work on systems, including developers supplied by third parties.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: SA 2.3
+  name: Correct Processing in Applications
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 2 Security Requirement of Information Systems and Applications
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.3.1, T7.3.2, T7.3.3, T7.3.4
+  summary: Validate application input, processing and output, and protect the integrity of messages between systems.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Input and output validation is application code behaviour, which a configuration scan does not test.
+
+- id: SA 2.4
+  name: Off-line Processing Capabilities
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 2 Security Requirement of Information Systems and Applications
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.3.2
+  summary: Design distributed and mobile applications to cope with lost connections and duplicate or out-of-order
+    messages.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Offline and message-ordering behaviour is application design, not cloud configuration.
+
+- id: SA 3.1
+  name: Cryptography and Key Management
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 3 Cryptographic Controls
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.4.1, T7.4.2
+  summary: Encrypt information at rest and in transit and manage keys through their whole lifecycle with defined
+    strength and storage standards.
+  coverage: partial
+  checks:
+    aws:
+    - kms_cmk_rotation_enabled
+    - kms_cmk_not_deleted_unintentionally
+    - iam_policy_no_full_access_to_kms
+    - iam_inline_policy_no_full_access_to_kms
+    - cloudwatch_log_metric_filter_disable_or_scheduled_deletion_of_kms_cmk
+    - ec2_ebs_default_encryption
+    - s3_bucket_kms_encryption
+    - rds_instance_storage_encrypted
+    - efs_encryption_at_rest_enabled
+    - s3_bucket_secure_transport_policy
+    - rds_instance_transport_encrypted
+  rationale: Rotation, protection against accidental deletion, no blanket kms:* rights and alarms on key disabling
+    or deletion cover key lifecycle management. Storage and transport checks show encryption at rest and in transit.
+    Key strength and storage standards are manual.
+
+- id: SA 4.1
+  name: Control of Operational Software
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 4 Security of System Files
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.5.1
+  summary: 'Control software installation on production systems: authorised staff only, licensed software, an approved
+    list and change approval.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Software installed inside servers is not visible from the AWS control plane without an inventory agent
+    and a review.
+
+- id: SA 4.2
+  name: Protection of System Test Data and Source Code
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 4 Security of System Files
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.5.3
+  summary: Use anonymised or sample data for testing, never production personal data, and restrict access to source
+    code.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Test data choices and source-code access are process and tooling questions outside AWS configuration.
+
+- id: SA 5.1
+  name: Outsourced Software Development
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 5 Outsourced Software Development
+  category: Transitional
+  service_provider: true
+  uae_ia: T7.6.5
+  summary: 'Supervise outsourced development: secure engineering, sole custody of code, code review, right to audit
+    and controlled staffing.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: SA 6.1
+  name: Secure Acquisition
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 6 Supply Chain Management
+  category: Basic
+  service_provider: true
+  summary: Before buying a critical product or service from a supplier, confirm it satisfies the security rules
+    and the law.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: SA 6.2
+  name: Supply Chain Protection Strategy
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 6 Supply Chain Management
+  category: Advanced
+  service_provider: true
+  uae_ia: T7.8.1, T7.8.2, T7.8.3, T7.8.4, T7.8.5
+  summary: 'Set a supply-chain security strategy: evaluate suppliers, put controls in contracts, share minimum information
+    and verify products are genuine.'
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: SA 6.3
+  name: Process to Address Weakness or deficiency
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 6 Supply Chain Management
+  category: Advanced
+  service_provider: true
+  uae_ia: T7.8.6
+  summary: Identify supply-chain elements and their dependencies, fix weaknesses and audit them regularly.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: SA 6.4
+  name: Supply of Critical Information System Component
+  domain: Information Systems Acquisition, Development, and Maintenance
+  control: SA 6 Supply Chain Management
+  category: Advanced
+  service_provider: false
+  uae_ia: T7.8.7
+  summary: Keep critical systems and components available through more than one supplier, contingency plans and
+    spares.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about contracts and supplier management; no cloud configuration can evidence it.
+
+- id: IM 1.1
+  name: Information Security Incident Management Policy
+  domain: Information Security Incident Management
+  control: IM 1 Information Security Incident Policy
+  category: Basic
+  service_provider: false
+  uae_ia: T8.1.1
+  summary: Keep an approved incident management policy covering identification, response, notification, containment
+    and lessons learned.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: IM 2.1
+  name: Incident Response Procedure
+  domain: Information Security Incident Management
+  control: IM 2 Incident Management and Improvements
+  category: Basic
+  service_provider: true
+  uae_ia: T8.2.1, T8.3.3
+  summary: Run incident procedures with clear roles and channels, assess alerts, inform the Abu Dhabi Health SOC
+    and escalate as required.
+  coverage: partial
+  checks:
+    aws:
+    - guardduty_is_enabled
+    - securityhub_enabled
+    - ssmincidents_enabled_with_plans
+    - account_security_contact_information_is_registered
+  rationale: GuardDuty and Security Hub produce and gather the alerts to assess; Incident Manager response plans
+    support a defined procedure; a registered security contact gives AWS a channel to reach the team. Notifying
+    the Health SOC and escalation are manual.
+
+- id: IM 2.2
+  name: Computer Security Incident Response Team
+  domain: Information Security Incident Management
+  control: IM 2 Incident Management and Improvements
+  category: Advanced
+  service_provider: false
+  uae_ia: T8.2.2
+  summary: Set up a funded, trained incident response team that coordinates nationally, performs forensics and learns
+    from incidents.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control is about people and HR process; no cloud configuration can evidence it.
+
+- id: IM 2.3
+  name: Incident Classification
+  domain: Information Security Incident Management
+  control: IM 2 Incident Management and Improvements
+  category: Transitional
+  service_provider: false
+  uae_ia: T8.2.3
+  summary: Classify incidents by severity and define a workflow for each class.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: IM 2.4
+  name: Incident Response Testing
+  domain: Information Security Incident Management
+  control: IM 2 Incident Management and Improvements
+  category: Transitional
+  service_provider: false
+  uae_ia: T8.2.5
+  summary: Test the incident response process, compare results with expectations, fix gaps and report to management.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Exercises and their results are activities and records, not configuration.
+
+- id: IM 2.5
+  name: Incident Records
+  domain: Information Security Incident Management
+  control: IM 2 Incident Management and Improvements
+  category: Transitional
+  service_provider: false
+  uae_ia: T8.2.7
+  summary: Preserve incident evidence with chain of custody, assess damage, analyse after the incident and keep
+    the records.
+  coverage: partial
+  checks:
+    aws:
+    - cloudtrail_log_file_validation_enabled
+    - s3_bucket_object_lock
+    - cloudwatch_log_group_retention_policy_specific_days_enabled
+  rationale: Log file validation proves audit logs were not altered, Object Lock keeps evidence unchanged, and log
+    retention keeps records for the configured period. Evidence procedures and post-incident analysis are manual.
+
+- id: IM 3.1
+  name: Situational Awareness
+  domain: Information Security Incident Management
+  control: IM 3 Information Security Events and Weakness Reporting
+  category: Advanced
+  service_provider: false
+  uae_ia: T8.3.1
+  summary: Build situational awareness by sharing relevant threat information internally and with the healthcare
+    sector.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: Sharing threat intelligence is an organisational practice.
+
+- id: SC 1.1
+  name: Information Systems Continuity Management Policy
+  domain: Information Systems Continuity Management
+  control: SC 1 Information Systems Continuity Management Policy
+  category: Advanced
+  service_provider: false
+  uae_ia: T9.1.1
+  summary: Keep an approved continuity policy for information systems and devices, including security during disruption
+    and plan testing.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: This control asks for an approved, maintained document; no cloud configuration can evidence it.
+
+- id: SC 2.1
+  name: Business Impact Analysis
+  domain: Information Systems Continuity Management
+  control: SC 2 Information Systems Continuity Planning
+  category: Advanced
+  service_provider: true
+  summary: Run a business impact analysis to find critical systems, points of failure, dependencies and recovery
+    time and data-loss targets.
+  coverage: manual
+  checks:
+    aws: []
+  rationale: A business impact analysis is an assessment document.
+
+- id: SC 2.2
+  name: Developing Information Systems Continuity Plans
+  domain: Information Systems Continuity Management
+  control: SC 2 Information Systems Continuity Planning
+  category: Advanced
+  service_provider: true
+  uae_ia: T9.2.1
+  summary: Write continuity plans for critical systems with roles, escalation, activation criteria and redundant
+    components where needed.
+  coverage: partial
+  checks:
+    aws:
+    - rds_instance_multi_az
+    - rds_cluster_multi_az
+    - elbv2_is_in_multiple_az
+    - autoscaling_group_multiple_az
+    - efs_multi_az_enabled
+  rationale: Multi-AZ databases, load balancers, scaling groups and file systems show redundancy inside the region,
+    which keeps workloads resilient without leaving the UAE. The plans themselves are manual.
+
+- id: SC 2.3
+  name: Testing, Maintaining and Reassessing Plans
+  domain: Information Systems Continuity Management
+  control: SC 2 Information Systems Continuity Planning
+  category: Advanced
+  service_provider: false
+  uae_ia: T9.3.1
+  summary: Test continuity plans on a schedule, including failover, record lessons and update plans when things
+    change.
+  coverage: partial
+  checks:
+    aws:
+    - drs_job_exist
+  rationale: An AWS Elastic Disaster Recovery job shows recovery has been run, for example as a drill. The test
+    schedule, results and plan updates are manual.
