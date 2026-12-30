@@ -51,7 +51,7 @@ that touches AWS is Prowler's own, read-only code.
 | Schema | `schema/controls.schema.json` | JSON Schema for one mapping entry (types, patterns, allowed values, no unknown fields) |
 | Check snapshot | `data/prowler-aws-checks-5.55.0.txt` | The 687 AWS check IDs in the pinned Prowler release, so validation needs no Prowler install |
 | Build tool | `scripts/build.py` | Validates the mapping, then writes the Prowler JSON and the coverage report; `--check` fails if they are stale |
-| Prowler framework | `src/muk_prowler_packs/universal/adhics_2.0.json` | Generated. Prowler's universal compliance format, shipped inside the package |
+| Prowler framework | `src/adhics_compliance_prowler/universal/adhics_2.0.json` | Generated. Prowler's universal compliance format, shipped inside the package |
 | Coverage report | `docs/coverage/adhics_2.0.md` | Generated. Every control with its checks and the reason, readable without running anything |
 | Plug-in registration | `pyproject.toml` | Entry point `prowler.compliance.universal`, pointing Prowler at the folder holding the JSON |
 | Prowler verification | `scripts/verify_with_prowler.py` | Runs in CI with real Prowler installed: loader, discovery, guardrails, config file |
@@ -115,7 +115,7 @@ sequenceDiagram
 
     Eng->>P: prowler aws --compliance adhics_2.0 --config-file uae.yaml
     P->>EP: discover installed framework folders
-    EP-->>P: muk_prowler_packs/universal/adhics_2.0.json
+    EP-->>P: adhics_compliance_prowler/universal/adhics_2.0.json
     P->>P: load and validate the framework (131 requirements)
     P->>P: select only the 144 checks the framework maps
     P->>AWS: run the checks in every enabled region
@@ -224,7 +224,7 @@ frameworks/adhics_2.0/     framework.yaml, controls.yaml   (edit these)
 schema/                    controls.schema.json
 data/                      Prowler check snapshot for the pinned release
 scripts/                   build.py, snapshot_checks.py, verify_with_prowler.py
-src/muk_prowler_packs/     the installable package; universal/adhics_2.0.json is generated
+src/adhics_compliance_prowler/     the installable package; universal/adhics_2.0.json is generated
 docs/                      architecture, guides, ADRs, coverage report (generated), diagrams
 examples/                  UAE scan config, region-restriction policy
 tests/                     unit tests and a small fixture framework

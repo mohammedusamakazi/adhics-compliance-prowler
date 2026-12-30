@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/mohammedusamakazi/muk-prowler-compliance-packs/schema/controls.schema.json",
+  "$id": "https://github.com/mohammedusamakazi/adhics-compliance-prowler/schema/controls.schema.json",
   "title": "Control mapping file",
   "description": "One entry per control of a compliance standard, with its mapping to Prowler checks.",
   "type": "array",

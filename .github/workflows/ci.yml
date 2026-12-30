@@ -73,7 +73,7 @@ jobs:
 
       - name: Prowler's own compliance validator
         working-directory: prowler-src
-        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/muk_prowler_packs/universal/adhics_2.0.json"
+        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
 
       - uses: actions/download-artifact@v8
         with:

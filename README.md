@@ -1,14 +1,15 @@
-# MUK Prowler compliance packs
+# ADHICS Compliance for Prowler
 
-[![ci](https://github.com/mohammedusamakazi/muk-prowler-compliance-packs/actions/workflows/ci.yml/badge.svg)](https://github.com/mohammedusamakazi/muk-prowler-compliance-packs/actions/workflows/ci.yml)
+[![ci](https://github.com/mohammedusamakazi/adhics-compliance-prowler/actions/workflows/ci.yml/badge.svg)](https://github.com/mohammedusamakazi/adhics-compliance-prowler/actions/workflows/ci.yml)
 [![Prowler 5.55.0](https://img.shields.io/badge/Prowler-5.55.0-121A2B)](https://github.com/prowler-cloud/prowler/releases/tag/5.55.0)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-0E7C6B)](LICENSE)
 
-**ADHICS V2, the Abu Dhabi healthcare cyber security standard, as a framework for the open-source
-Prowler scanner.** Install it next to Prowler and one command reports every ADHICS control against your
-AWS accounts: what passes, what fails and why, and what still needs evidence outside the cloud.
+**ADHICS V2 compliance checks for AWS.** The Abu Dhabi Healthcare Information and Cyber Security
+Standard (ADHICS) from the Department of Health, Abu Dhabi, as a framework for the open-source Prowler
+cloud security scanner. Install it next to Prowler and one command reports every ADHICS control against
+your AWS accounts: what passes, what fails and why, and what still needs evidence outside the cloud.
 
-![MUK Prowler compliance packs: map, validate, prove, install, scan](docs/diagrams/hero.svg)
+![ADHICS Compliance for Prowler: map, validate, prove, install, scan](docs/diagrams/hero.svg)
 
 ## The problem
 
@@ -72,9 +73,9 @@ Needs Python 3.10 to 3.13 and read-only AWS credentials.
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install "prowler==5.55.0" \
-  "muk-prowler-compliance-packs @ git+https://github.com/mohammedusamakazi/muk-prowler-compliance-packs@v0.1.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.1.0"
 prowler aws --list-compliance | grep adhics          # no AWS access needed
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/muk-prowler-compliance-packs/v0.1.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.1.0/examples/prowler-config-uae.yaml
 prowler aws --compliance adhics_2.0 --config-file prowler-config-uae.yaml
 ```
 
