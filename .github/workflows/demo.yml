@@ -2,15 +2,13 @@ name: demo
 
 # Builds the data and narration for the walkthrough. Real Prowler and this pack scan a simulated AWS
 # organisation (moto) three times; the narration is spoken by an open-source voice model (Kokoro) on
-# the runner. Run by hand; nothing here touches a real AWS account.
+# the runner. Nothing here touches a real AWS account.
 
 on:
+  push:
+    branches: [demo/walkthrough]
+    paths: ["demo/**", ".github/workflows/demo.yml"]
   workflow_dispatch:
-    inputs:
-      voice:
-        description: "Also generate the narration audio"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
