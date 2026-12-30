@@ -12,10 +12,9 @@ aws:
   organizations_enabled_regions:
     - me-central-1
 
-  # Mute failures such as "GuardDuty is not enabled" in regions other than the default one. The default
-  # region is your AWS profile's region: set it to me-central-1. Muted rows stay in the CSV (MUTED column),
-  # so nothing is hidden from an auditor. Applies to GuardDuty, Security Hub, Config, Access Analyzer, DRS.
-  mute_non_default_regions: true
+  # To mute region-wide noise such as "GuardDuty is not enabled" in regions your policy blocks, use
+  # examples/mutelist-outside-uae.yaml (--mutelist-file). The mute_non_default_regions setting has no
+  # effect on a Prowler 5.55.0 CLI scan: the mutelist Prowler always loads overrides it.
 
   # Entity-defined periods. ADHICS leaves these to the entity: set them to your own policy values.
   max_unused_access_keys_days: 45       # AC 2.1, HR 4.3: disable access keys unused this long

@@ -75,9 +75,9 @@ Needs Python 3.10 to 3.13 and read-only AWS credentials.
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install "prowler==5.55.0" \
-  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.1"
 prowler aws --list-compliance | grep adhics          # no AWS access needed
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.1/examples/prowler-config-uae.yaml
 prowler aws --compliance adhics_2.0 --config-file prowler-config-uae.yaml
 ```
 

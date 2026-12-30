@@ -1,0 +1,43 @@
+# Prowler mutelist for an ADHICS scan of an organisation that blocks every region except the UAE.
+# Pass it with:
+#   prowler aws --compliance adhics_2.0 --config-file prowler-config-uae.yaml --mutelist-file mutelist-outside-uae.yaml
+#
+# Region-wide services are checked in every region, so a scan reports "GuardDuty is not enabled" in
+# each region you never use. When your region policy blocks those regions, these findings are noise.
+# This file mutes them everywhere except me-central-1. Muted findings stay in the CSV, with MUTED set
+# to True, so an assessor still sees them. Only the checks below are muted, and only outside the UAE.
+#
+# This file replaces Prowler's default mutelist (which mutes AWS Control Tower resources). If you use
+# Control Tower, copy those entries from Prowler's prowler/config/aws_mutelist.yaml into this file.
+#
+# Why not the mute_non_default_regions setting: in Prowler 5.55.0 a loaded mutelist (the default one
+# is always loaded) overrides the muting that setting asks for, so it has no effect on a CLI scan.
+
+Mutelist:
+  Accounts:
+    "*":
+      Checks:
+        "guardduty_is_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "GuardDuty is needed where workloads run: me-central-1 only"
+        "securityhub_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "Security Hub is needed where workloads run: me-central-1 only"
+        "config_recorder_all_regions_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "AWS Config recording is needed where workloads run: me-central-1 only"
+        "accessanalyzer_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "IAM Access Analyzer is needed where workloads run: me-central-1 only"
