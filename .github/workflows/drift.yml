@@ -31,7 +31,11 @@ jobs:
           python-version: "3.12"
       - name: Prowler's own compliance validator
         working-directory: prowler-src
-        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
+        # The validator only knows checks inside Prowler's tree, so the pack's own check is placed there first.
+        run: |
+          cp -R "$GITHUB_WORKSPACE"/src/adhics_compliance_prowler/checks/services/organizations/organizations_* \
+            prowler/providers/aws/services/organizations/
+          python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
       - name: Checks added or removed since the pinned snapshot (information only)
         # Runs even when the validator fails: that is exactly when the diff is needed.
         if: ${{ !cancelled() }}

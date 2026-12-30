@@ -66,6 +66,9 @@ providers: [aws]
 # The Prowler release whose AWS check IDs the mapping is validated against offline.
 prowler_checks_snapshot: data/prowler-aws-checks-5.55.0.txt
 
+# Checks this pack ships itself (Prowler plug-in checks), laid out as services/<service>/<check>/.
+plugin_checks: src/adhics_compliance_prowler/checks
+
 outputs:
   json: src/adhics_compliance_prowler/universal/adhics_2.0.json
   coverage_report: docs/coverage/adhics_2.0.md

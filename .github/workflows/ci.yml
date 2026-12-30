@@ -22,6 +22,8 @@ env:
   PROWLER_VERSION: "5.55.0"
   # Commit of the Prowler 5.55.0 tag, so the source used here can never move.
   PROWLER_COMMIT: 1fe7b9bfb5836b03cb3ad7a2b9f8b00f425a5c9b
+  # moto version Prowler 5.55.0 pins for its own tests.
+  MOTO_VERSION: "5.1.11"
 
 jobs:
   build:
@@ -60,8 +62,10 @@ jobs:
           ref: ${{ env.PROWLER_COMMIT }}
           path: prowler-src
           sparse-checkout: |
-            prowler/providers/aws/services
-            skills/prowler-compliance-review
+            /prowler/providers/aws/services/
+            /skills/prowler-compliance-review/
+            /tests/providers/aws/utils.py
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -73,17 +77,26 @@ jobs:
 
       - name: Prowler's own compliance validator
         working-directory: prowler-src
-        run: python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
+        # The validator only knows checks inside Prowler's tree, so the pack's own check is placed there first.
+        run: |
+          cp -R "$GITHUB_WORKSPACE"/src/adhics_compliance_prowler/checks/services/organizations/organizations_* \
+            prowler/providers/aws/services/organizations/
+          python skills/prowler-compliance-review/assets/validate_compliance.py "$GITHUB_WORKSPACE/src/adhics_compliance_prowler/universal/adhics_2.0.json"
 
       - uses: actions/download-artifact@v8
         with:
           name: wheel
           path: dist
-      - name: Install Prowler and the pack
-        run: pip install "prowler==$PROWLER_VERSION" dist/*.whl
+      - name: Install Prowler, the pack and the test tools
+        run: pip install "prowler==$PROWLER_VERSION" "moto==$MOTO_VERSION" "pytest==9.2.0" dist/*.whl
 
       - name: Loader, plug-in discovery, guardrails and config (Prowler's own functions)
         run: python scripts/verify_with_prowler.py
+
+      - name: The pack's region check inside Prowler, against a simulated organisation (moto)
+        env:
+          PROWLER_SRC: ${{ github.workspace }}/prowler-src
+        run: python -m pytest -q tests/prowler
 
       - name: Prowler CLI lists the framework and its requirements
         env:
@@ -94,3 +107,5 @@ jobs:
           grep -q "adhics_2.0" "$RUNNER_TEMP/list.txt"
           prowler aws --list-compliance-requirements adhics_2.0 | nocolor | tee "$RUNNER_TEMP/reqs.txt"
           grep -q "CS 1.2" "$RUNNER_TEMP/reqs.txt"
+          prowler aws --compliance adhics_2.0 --list-checks | nocolor | tee "$RUNNER_TEMP/checks.txt"
+          grep -q "organizations_scp_denies_regions_outside_allowlist" "$RUNNER_TEMP/checks.txt"

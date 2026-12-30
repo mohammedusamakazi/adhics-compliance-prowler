@@ -22,6 +22,7 @@ from prowler.lib.check.compliance_config_eval import (
     build_requirement_config_status,
     evaluate_config_constraints,
 )
+from prowler.lib.check.models import CheckMetadata
 from prowler.lib.check.compliance_models import (
     get_bulk_compliance_frameworks_universal,
     load_compliance_framework_universal,
@@ -30,6 +31,7 @@ from prowler.lib.check.compliance_models import (
 REPO = Path(__file__).resolve().parent.parent
 FRAMEWORK = "adhics_2.0"
 UAE = ["me-central-1"]
+PACK_CHECK = "organizations_scp_denies_regions_outside_allowlist"
 
 
 def check(condition: bool, message: str) -> None:
@@ -51,6 +53,11 @@ def main() -> None:
     aws = get_bulk_compliance_frameworks_universal("aws")
     check(FRAMEWORK in aws, "plug-in discovery offers adhics_2.0 for AWS scans")
     check(FRAMEWORK not in get_bulk_compliance_frameworks_universal("azure"), "and not for Azure scans")
+
+    metadata = CheckMetadata.get_bulk("aws")
+    check(PACK_CHECK in metadata, "Prowler discovers the pack's region check and validates its metadata")
+    mapped = {c for r in framework.requirements for c in r.checks.get("aws", [])}
+    check(mapped <= set(metadata), f"every mapped check is known to Prowler ({len(mapped)} checks)")
 
     guarded = [r for r in framework.requirements if r.config_requirements]
     check({r.id for r in guarded} == {"CO 9.2", "DP 1.4", "CS 1.2"}, "guardrails sit on CO 9.2, DP 1.4 and CS 1.2")

@@ -77,7 +77,7 @@ def test_partial_control_needs_checks(framework, controls, known):
 
 def test_unknown_check_is_rejected(framework, controls, known):
     controls[2]["checks"]["aws"].append("s3_bucket_made_up_check")
-    assert any("does not exist in the Prowler snapshot" in e for e in errors(framework, controls, known))
+    assert any("neither in the Prowler snapshot nor a pack check" in e for e in errors(framework, controls, known))
 
 
 def test_guardrail_must_guard_a_listed_check(framework, controls, known):
@@ -170,3 +170,18 @@ def test_check_mode_reports_stale_files(tmp_path, monkeypatch, framework):
     assert build.build(target, check_only=True) == 1          # nothing generated yet
     assert build.build(target, check_only=False) == 0         # writes the files
     assert build.build(target, check_only=True) == 0          # now up to date
+
+
+def test_pack_check_may_not_reuse_a_built_in_name(framework, controls, known):
+    result = build.validate(framework, controls, known, plugin_checks={"kms_cmk_are_used"})
+    assert any("same name as a Prowler built-in" in e for e in result.errors)
+
+
+def test_pack_checks_are_found_by_layout(tmp_path):
+    check = tmp_path / "services" / "organizations" / "organizations_example_check"
+    check.mkdir(parents=True)
+    (check / "organizations_example_check.py").write_text("", encoding="utf-8")
+    assert build.load_plugin_check_ids(tmp_path) == set()  # no metadata file yet
+    (check / "organizations_example_check.metadata.json").write_text("{}", encoding="utf-8")
+    assert build.load_plugin_check_ids(tmp_path) == {"organizations_example_check"}
+

@@ -1,0 +1,41 @@
+{
+  "Provider": "aws",
+  "CheckID": "organizations_scp_denies_regions_outside_allowlist",
+  "CheckTitle": "AWS Organization denies every Region outside the configured allow-list with an SCP attached to the root",
+  "CheckType": [
+    "Software and Configuration Checks/AWS Security Best Practices",
+    "Software and Configuration Checks/Industry and Regulatory Standards/AWS Foundational Security Best Practices"
+  ],
+  "ServiceName": "organizations",
+  "SubServiceName": "",
+  "ResourceIdTemplate": "",
+  "Severity": "high",
+  "ResourceType": "Other",
+  "ResourceGroup": "governance",
+  "Description": "**AWS Organizations SCPs** can deny requests outside approved Regions using `aws:RequestedRegion`.\n\nThis passes only when an SCP attached to the organization root denies every Region except exactly the ones in `organizations_enabled_regions`. Policies that also allow other Regions, only allow Regions, or are not attached do not pass.",
+  "Risk": "Without a deny on every other Region, workloads, backups or copies of regulated data can be created outside the approved jurisdiction, breaking data-residency rules such as ADHICS CS 1.2 and leaving resources outside monitoring.",
+  "RelatedUrl": "",
+  "AdditionalURLs": [
+    "https://github.com/aws-samples/service-control-policy-examples/blob/main/Region-controls/Deny-access-to-AWS-based-on-the-requested-AWS-region.json"
+  ],
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "1. Create an SCP that denies all actions (Action \"*\", or NotAction for required global services) on Resource \"*\" with Condition StringNotEquals aws:RequestedRegion set to exactly the allowed Regions\n2. Exempt only the audit and break-glass roles with ArnNotLike aws:PrincipalARN\n3. Test it on a non-production OU, then attach it to the organization root",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Attach to the organization root an SCP that denies every Region except the approved ones, with narrow, reviewed exemptions for global services and the audit role.",
+      "Url": ""
+    }
+  },
+  "Categories": [
+    "identity-access"
+  ],
+  "DependsOn": [],
+  "RelatedTo": [
+    "organizations_scp_check_deny_regions"
+  ],
+  "Notes": "Provided by adhics-compliance-prowler as a Prowler plug-in check. Run it with credentials that can read the organization's service control policies."
+}

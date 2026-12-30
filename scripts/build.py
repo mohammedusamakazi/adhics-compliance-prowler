@@ -50,9 +50,36 @@ def load_check_ids(path: Path) -> set[str]:
     return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
 
 
-def validate(framework: dict, controls: list, known_checks: set[str]) -> Result:
-    """Return every problem found; an empty result means the mapping is valid."""
+def load_plugin_check_ids(path: Path) -> set[str]:
+    """Checks this pack ships itself, laid out as Prowler's are: services/<service>/<check>/<check>.py."""
+    services = path / "services"
+    if not services.is_dir():
+        return set()
+    return {
+        check.name
+        for service in services.iterdir() if service.is_dir() and not service.name.startswith("__")
+        for check in service.iterdir() if check.is_dir() and not check.name.startswith("__")
+        if (check / f"{check.name}.py").exists() and (check / f"{check.name}.metadata.json").exists()
+    }
+
+
+def known_checks(framework: dict) -> tuple[set[str], set[str]]:
+    """(built-in checks of the pinned Prowler release, checks shipped by this pack)."""
+    builtin = load_check_ids(REPO / framework["prowler_checks_snapshot"])
+    plugin = load_plugin_check_ids(REPO / framework["plugin_checks"]) if framework.get("plugin_checks") else set()
+    return builtin, plugin
+
+
+def validate(framework: dict, controls: list, known_checks: set[str], plugin_checks: set[str] = frozenset()) -> Result:
+    """Return every problem found; an empty result means the mapping is valid.
+
+    `known_checks` are Prowler's built-in checks; `plugin_checks` are the pack's own. Either may be mapped,
+    but a pack check must not reuse a built-in name (Prowler would silently run the built-in instead).
+    """
     result = Result()
+    for clash in sorted(set(plugin_checks) & set(known_checks)):
+        result.error(f"pack check '{clash}' has the same name as a Prowler built-in check")
+    known_checks = set(known_checks) | set(plugin_checks)
 
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     for problem in sorted(Draft202012Validator(schema).iter_errors(controls), key=lambda e: list(e.path)):
@@ -86,7 +113,7 @@ def validate(framework: dict, controls: list, known_checks: set[str]) -> Result:
             result.error(f"{cid}: coverage is partial but no checks are listed")
         for check in checks:
             if check not in known_checks:
-                result.error(f"{cid}: check '{check}' does not exist in the Prowler snapshot")
+                result.error(f"{cid}: check '{check}' is neither in the Prowler snapshot nor a pack check")
 
         words = len(c["summary"].split())
         if words > SUMMARY_MAX_WORDS:
@@ -175,8 +202,8 @@ def to_prowler(framework: dict, controls: list) -> dict:
     }
 
 
-def coverage_report(framework: dict, controls: list) -> str:
-    """Render the human-readable coverage report in Markdown."""
+def coverage_report(framework: dict, controls: list, plugin_checks: set[str] = frozenset()) -> str:
+    """Render the human-readable coverage report in Markdown. Checks shipped by this pack are marked."""
     source = framework["source"]
     total = len(controls)
     partial = [c for c in controls if c["coverage"] == "partial"]
@@ -203,6 +230,7 @@ def coverage_report(framework: dict, controls: list) -> str:
         f"| Controls with cloud evidence (partial) | {len(partial)} ({pct(len(partial), total)}) |",
         f"| Controls that stay manual | {total - len(partial)} ({pct(total - len(partial), total)}) |",
         f"| Distinct Prowler AWS checks used | {len(unique_checks)} |",
+        f"| ...of which provided by this pack | {len(set(unique_checks) & set(plugin_checks))} |",
         f"| Controls with configuration guardrails | {len(guarded)} |",
         "",
         "\"Partial\" means the listed checks prove part of the control from AWS configuration. No control is "
@@ -233,7 +261,9 @@ def coverage_report(framework: dict, controls: list) -> str:
         lines += [f"### {code} {domain}", "", "| ID | Control | Category | SP | Coverage | Prowler checks |",
                   "|---|---|---|:-:|---|---|"]
         for c in (c for c in controls if c["domain"] == domain):
-            checks = "<br>".join(f"`{check}`" for check in c["checks"]["aws"]) or "none (manual)"
+            checks = "<br>".join(
+                f"`{check}`" + (" (pack check)" if check in plugin_checks else "") for check in c["checks"]["aws"]
+            ) or "none (manual)"
             guard = " (guardrail)" if c.get("config_requirements") else ""
             lines.append(
                 f"| {c['id']} | {c['name']} | {c['category']} | {'yes' if c['service_provider'] else ''} | "
@@ -252,9 +282,9 @@ def render_json(document: dict) -> str:
 def build(framework_dir: Path, check_only: bool) -> int:
     framework = load_yaml(framework_dir / "framework.yaml")
     controls = load_yaml(framework_dir / "controls.yaml")
-    known = load_check_ids(REPO / framework["prowler_checks_snapshot"])
+    builtin, plugin = known_checks(framework)
 
-    result = validate(framework, controls, known)
+    result = validate(framework, controls, builtin, plugin)
     if not result.ok:
         print(f"{framework_dir.name}: {len(result.errors)} problem(s)", file=sys.stderr)
         for message in result.errors:
@@ -263,7 +293,7 @@ def build(framework_dir: Path, check_only: bool) -> int:
 
     outputs = {
         REPO / framework["outputs"]["json"]: render_json(to_prowler(framework, controls)),
-        REPO / framework["outputs"]["coverage_report"]: coverage_report(framework, controls),
+        REPO / framework["outputs"]["coverage_report"]: coverage_report(framework, controls, plugin),
     }
     stale = []
     for path, content in outputs.items():
