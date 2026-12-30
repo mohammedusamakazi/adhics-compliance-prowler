@@ -12,6 +12,7 @@ Source: Department of Health - Abu Dhabi, Abu Dhabi - Healthcare Information and
 | Controls with cloud evidence (partial) | 42 (32%) |
 | Controls that stay manual | 89 (68%) |
 | Distinct Prowler AWS checks used | 144 |
+| ...of which provided by this pack | 0 |
 | Controls with configuration guardrails | 3 |
 
 "Partial" means the listed checks prove part of the control from AWS configuration. No control is marked fully covered: every control also asks for policy, process or people evidence that a scan cannot see.

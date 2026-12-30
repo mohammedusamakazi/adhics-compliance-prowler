@@ -26,8 +26,8 @@ generated = json.loads((REPO / framework["outputs"]["json"]).read_text(encoding=
 
 
 def test_mapping_is_valid():
-    known = build.load_check_ids(REPO / framework["prowler_checks_snapshot"])
-    assert build.validate(framework, controls, known).errors == []
+    builtin, plugin = build.known_checks(framework)
+    assert build.validate(framework, controls, builtin, plugin).errors == []
 
 
 def test_generated_json_is_current():
@@ -35,7 +35,9 @@ def test_generated_json_is_current():
 
 
 def test_generated_report_is_current():
-    assert (REPO / framework["outputs"]["coverage_report"]).read_text(encoding="utf-8") == build.coverage_report(framework, controls)
+    _, plugin = build.known_checks(framework)
+    report = build.coverage_report(framework, controls, plugin)
+    assert (REPO / framework["outputs"]["coverage_report"]).read_text(encoding="utf-8") == report
 
 
 def test_every_region_check_has_both_uae_guardrails():

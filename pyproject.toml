@@ -31,6 +31,11 @@ Source = "https://github.com/mohammedusamakazi/adhics-compliance-prowler"
 [project.entry-points."prowler.compliance.universal"]
 adhics = "adhics_compliance_prowler.universal"
 
+# The pack's own strict region check. Prowler finds plug-in checks through this group: the name is the
+# check ID, the value the check module (laid out as Prowler's own checks are).
+[project.entry-points."prowler.checks.aws"]
+organizations_scp_denies_regions_outside_allowlist = "adhics_compliance_prowler.checks.services.organizations.organizations_scp_denies_regions_outside_allowlist.organizations_scp_denies_regions_outside_allowlist"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/adhics_compliance_prowler"]
 
