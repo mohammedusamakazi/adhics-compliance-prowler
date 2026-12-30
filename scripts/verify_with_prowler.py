@@ -23,6 +23,7 @@ from prowler.lib.check.compliance_config_eval import (
     evaluate_config_constraints,
 )
 from prowler.lib.check.models import CheckMetadata
+from prowler.providers.aws.lib.mutelist.mutelist import AWSMutelist
 from prowler.lib.check.compliance_models import (
     get_bulk_compliance_frameworks_universal,
     load_compliance_framework_universal,
@@ -86,9 +87,17 @@ def main() -> None:
 
     config = load_and_validate_config_file("aws", args.config)
     check(config.get("organizations_enabled_regions") == UAE, "Prowler's config loader keeps the UAE region list")
-    for key in ("mute_non_default_regions", "max_unused_access_keys_days", "max_console_access_days", "log_group_retention_days",
+    for key in ("max_unused_access_keys_days", "max_console_access_days", "log_group_retention_days",
                 "inspector2_active_finding_max_age_days"):
         check(key in config, f"Prowler's config loader keeps {key}")
+
+    # The example mutelist: region-wide services muted outside the UAE only, nothing else muted.
+    mutelist = AWSMutelist(mutelist_path=str(REPO / "examples" / "mutelist-outside-uae.yaml"))
+    def muted(check_id: str, region: str) -> bool:
+        return mutelist.is_muted("123456789012", check_id, region, "detector", "")
+    check(muted("guardduty_is_enabled", "eu-west-1"), "example mutelist mutes GuardDuty outside the UAE")
+    check(not muted("guardduty_is_enabled", "me-central-1"), "and keeps it in me-central-1")
+    check(not muted("ec2_ebs_volume_encryption", "eu-west-1"), "and mutes nothing else")
 
 
 if __name__ == "__main__":
