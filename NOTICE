@@ -1,0 +1,18 @@
+MUK Prowler compliance packs
+Copyright 2026 Mohammed Usama Kazi
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Source frameworks
+-----------------
+The ADHICS pack refers to the Abu Dhabi Healthcare Information and Cyber Security
+Standard (ADHICS), version 2, reference DOH/SD/ICSO/ADHICS/V2/2024, published by the
+Department of Health - Abu Dhabi. This project contains only control identifiers,
+the standard's short control titles, its category labels and UAE IA Regulation
+cross-references, together with original summaries and mappings written for this
+project. It does not reproduce the text of the standard. Read the standard itself,
+from the Department of Health, for the authoritative requirements.
+
+This project is not affiliated with, endorsed by or certified by the Department of
+Health - Abu Dhabi or by Prowler. A scan result is evidence for an assessment, not a
+certificate of compliance.
