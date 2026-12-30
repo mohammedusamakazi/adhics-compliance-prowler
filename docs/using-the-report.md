@@ -9,13 +9,17 @@ get useful work out of them.
 | Status | Meaning | What to do |
 |---|---|---|
 | `PASS` | A mapped check passed for this resource | Keep the CSV row as evidence for the cloud part of the control |
-| `FAIL` | A mapped check failed for this resource, **or** a guardrail found the scan setting looser than ADHICS needs | Read `StatusExtended`: it says which resource and why, or which setting to fix |
-| `MANUAL` | The control has no cloud configuration that can evidence it (policies, people, contracts, sites) | Collect evidence outside AWS; see [manual controls](#manual-controls) |
+| `FAIL` | A mapped check failed for this resource, **or** a guardrail found the scan setting looser than ADHICS needs | Read `STATUSEXTENDED`: it says which resource and why, or which setting to fix |
+| `MANUAL` | Either the control has no cloud configuration that can evidence it (`CHECKID` is `manual`), or a check could not decide on its own (for example the region check when the policy is attached only to some OUs) | Collect evidence outside AWS; see [manual controls](#manual-controls) |
 
-A control is never complete on a PASS alone. Every row carries `Requirements_Attributes_Coverage`:
+When a guardrail fails, **every row of that control** is turned into FAIL, including rows whose own check
+passed, and `STATUSEXTENDED` names the setting. A scan with the wrong region setting therefore cannot
+report CS 1.2, CO 9.2 or DP 1.4 as passing.
+
+A control is never complete on a PASS alone. Every row carries `REQUIREMENTS_ATTRIBUTES_COVERAGE`:
 
 - **Partial**: the checks prove part of the control from AWS configuration. The rest (a policy, a
-  procedure, a record) still needs evidence. `Requirements_Attributes_Rationale` says what the checks
+  procedure, a record) still needs evidence. `REQUIREMENTS_ATTRIBUTES_RATIONALE` says what the checks
   cover and what stays manual.
 - **Manual**: nothing in AWS can evidence it.
 
@@ -24,21 +28,23 @@ No control is marked fully covered, by design: see [ADR 0004](adr/0004-partial-o
 ## Which controls apply to you
 
 ADHICS assigns each control to a tier, and an entity complies with the tiers for its type. The CSV has a
-`Requirements_Attributes_Category` column so you can filter.
+`REQUIREMENTS_ATTRIBUTES_CATEGORY` column so you can filter. The terminal table shows the same split: one
+row per domain, with PASS and FAIL counts for Basic, Transitional and Advanced.
 
 | Your organisation | Controls that apply | Count |
 |---|---|---:|
-| Any Abu Dhabi healthcare entity | Basic | 59 |
+| Any Abu Dhabi healthcare entity | Basic | 58 |
 | Hospitals with 1 to 20 beds, and all centres | Basic + Transitional | 98 |
 | Hospitals with 21 beds or more, Malaffi, insurers and TPAs | Basic + Transitional + Advanced | 131 |
-| Healthcare technology and service providers (EMR vendors, medical-device and app providers) | Controls tagged Service Provider (`Requirements_Attributes_ServiceProvider = Yes`) | 70 |
+| Healthcare technology and service providers (EMR vendors, medical-device and app providers) | Controls tagged Service Provider (`REQUIREMENTS_ATTRIBUTES_SERVICEPROVIDER` = `Yes`) | 70 |
 
 Check the current text of the standard for your exact obligations; this table summarises section 6 of
 ADHICS V2.
 
 ## Five useful views of the CSV
 
-Open the CSV in a spreadsheet, or use the commands below (they need only Python).
+Open the CSV in a spreadsheet, or use the commands below (they need only Python). Prowler writes the
+column names in upper case.
 
 **1. What is failing, by control**
 
@@ -46,28 +52,29 @@ Open the CSV in a spreadsheet, or use the commands below (they need only Python)
 python3 - <<'EOF'
 import csv, collections, glob
 rows = list(csv.DictReader(open(sorted(glob.glob("output/compliance/*_adhics_2.0.csv"))[-1]), delimiter=";"))
-fails = collections.Counter(r["Requirements_Id"] for r in rows if r["Status"] == "FAIL")
+fails = collections.Counter(r["REQUIREMENTS_ID"] for r in rows if r["STATUS"] == "FAIL" and r["MUTED"] != "True")
 for control, n in fails.most_common():
     print(f"{control:8} {n} failing resources")
 EOF
 ```
 
-**2. Only your tier**: filter `Requirements_Attributes_Category` (for a 15-bed hospital: Basic and
+**2. Only your tier**: filter `REQUIREMENTS_ATTRIBUTES_CATEGORY` (for a 15-bed hospital: Basic and
 Transitional).
 
-**3. Service providers**: filter `Requirements_Attributes_ServiceProvider` = `Yes`.
+**3. Service providers**: filter `REQUIREMENTS_ATTRIBUTES_SERVICEPROVIDER` = `Yes`.
 
-**4. The residency view**: filter `Requirements_Id` for `CS 1.2`, `CO 9.2` and `DP 1.4`. These carry the
-UAE region check, key management and encryption.
+**4. The residency view**: filter `REQUIREMENTS_ID` for `CS 1.2`, `CO 9.2` and `DP 1.4`. These carry the
+pack's UAE region check, encryption at rest and encryption in transit.
 
-**5. Your manual work list**: filter `Status` = `MANUAL`. One row per control, each with a summary of
-what to show.
+**5. Your manual work list**: filter `CHECKID` = `manual`. One row per manual control, each with a
+summary of what to show. (Filtering `STATUS` = `MANUAL` also catches checks that could not decide, which
+need a person to look, too.)
 
 > Prowler writes the CSV with `;` as the separator. Spreadsheet tools ask for it on import.
 
 ## Fixing failures
 
-Each failing row names the resource (`ResourceId`), the region and the Prowler check (`CheckId`). Prowler's
+Each failing row names the resource (`RESOURCEID`), the region and the Prowler check (`CHECKID`). Prowler's
 documentation for each check describes the fix. A sensible order:
 
 1. **Guardrail failures first.** They mean the scan itself was misconfigured: fix the config file and
@@ -82,9 +89,9 @@ and catches regressions between audits.
 
 ## Manual controls
 
-89 of the 131 controls stay manual. A practical way to handle them:
+91 of the 131 controls stay manual. A practical way to handle them:
 
-1. Filter the CSV to `MANUAL`, or use the [coverage report](coverage/adhics_2.0.md).
+1. Filter the CSV to `CHECKID` = `manual`, or use the [coverage report](coverage/adhics_2.0.md).
 2. For each control, name an owner and the evidence you will show: the approved policy, training
    records, contracts, site photos, test reports.
 3. Keep that register next to the scan output, so the assessor gets one pack: the CSV for cloud controls

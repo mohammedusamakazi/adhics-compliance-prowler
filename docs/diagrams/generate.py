@@ -128,10 +128,10 @@ def hero(path, repo):
         s.text(bx + tw / 2, tyy + 50, small, size=11, opacity=0.75)
     gx = tx + 4 * (tw + tgap) + 10
     s.rect(gx, tyy, 1152 - 24 - gx, 64, rx=8, fill=NAVY, stroke=NAVY)
-    s.text(gx + 20, tyy + 22, "UAE residency guardrail", size=15, weight=700, fill=OFF, anchor="start")
-    s.text(gx + 20, tyy + 40, "allowed regions must be exactly me-central-1,", size=12, fill=OFF,
+    s.text(gx + 20, tyy + 22, "Strict UAE residency check", size=15, weight=700, fill=OFF, anchor="start")
+    s.text(gx + 20, tyy + 40, "an SCP on the organization root must deny", size=12, fill=OFF,
            anchor="start", opacity=0.85)
-    s.text(gx + 20, tyy + 56, "or CS 1.2, CO 9.2 and DP 1.4 are forced to FAIL", size=12, fill=OFF,
+    s.text(gx + 20, tyy + 56, "every region but me-central-1, or it FAILs", size=12, fill=OFF,
            anchor="start", opacity=0.85)
     s.text(72, tyy + 96, "Partial means the checks prove part of a control from AWS configuration. No control is ever "
                          "marked fully covered: policies, people and contracts still need their own evidence.",
