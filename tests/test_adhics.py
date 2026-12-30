@@ -130,3 +130,14 @@ def test_numbers_in_the_docs_match_the_generated_pack():
     assert f"{manual} of the {len(requirements)} controls stay manual" in report
     production = (REPO / "docs" / "production.md").read_text(encoding="utf-8")
     assert f"## Cover the manual {round(100 * manual / len(requirements))}%" in production
+
+
+def test_example_mutelist_mutes_only_region_wide_services_outside_the_uae():
+    checks = yaml.safe_load((REPO / "examples" / "mutelist-outside-uae.yaml").read_text(encoding="utf-8"))
+    checks = checks["Mutelist"]["Accounts"]["*"]["Checks"]
+    builtin = {line.strip() for line in (REPO / framework["prowler_checks_snapshot"]).read_text(encoding="utf-8").splitlines()
+               if line.strip() and not line.startswith("#")}
+    assert set(checks) <= builtin
+    for entry in checks.values():
+        assert entry["Exceptions"]["Regions"] == ["me-central-1"]
+        assert entry["Regions"] == ["*"]

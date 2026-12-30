@@ -22,7 +22,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 
 ```bash
 pip install "prowler==5.55.0" \
-  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.1"
 ```
 
 The pack is a normal Python package. Prowler finds it through a Python entry point, so there is no
@@ -44,7 +44,8 @@ prowler aws --list-compliance-requirements adhics_2.0
 ## 4. Get the scan configuration
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.1/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.1/examples/mutelist-outside-uae.yaml
 ```
 
 Open it and set the periods your own policy defines (unused-credential age, log retention, deadline to
@@ -63,10 +64,14 @@ aws sso login --profile adhics-audit
 ## 6. Run the scan
 
 ```bash
-prowler aws --profile adhics-audit --compliance adhics_2.0 --config-file prowler-config-uae.yaml
+prowler aws --profile adhics-audit --compliance adhics_2.0 --config-file prowler-config-uae.yaml \
+  --mutelist-file mutelist-outside-uae.yaml
 ```
 
 - `--compliance adhics_2.0` runs only the checks this framework maps, not all of Prowler's checks.
+- `--mutelist-file` mutes region-wide services (GuardDuty, Security Hub, Config, Access Analyzer) outside
+  `me-central-1`, where your region policy blocks workloads anyway. Muted rows stay in the CSV. Leave it
+  out if you do run workloads in other regions.
 - Scan **all regions** (the default). A resource in Ireland or Bahrain is exactly what an ADHICS
   residency review needs to find, so do not limit the scan to `me-central-1`.
 - Run it with credentials for the **AWS Organizations management account** (or the account delegated to
@@ -121,4 +126,4 @@ pip uninstall adhics-compliance-prowler
 | `organizations_scp_denies_regions_outside_allowlist` is MANUAL and says policies could not be read | The credentials cannot list service control policies (a member account) | Run that part from the management account or a delegated administrator |
 | The same check is MANUAL and names organizational units | The region policy is attached to some OUs or accounts, not the root | Confirm every account that holds health data is under those targets, or attach it to the root |
 | The same check FAILs on a policy you believe is right | It allows another region too, uses Allow instead of Deny, limits actions or resources, or is not attached | Read the check's message: it names the extra regions or the gap; compare with `examples/scp-deny-outside-uae.json` |
-| Many FAILs for checks such as GuardDuty in unused regions | Prowler checks every enabled region | The example config sets `mute_non_default_regions: true`, which mutes those in regions other than your profile's region (set the profile region to `me-central-1`). Muted rows stay in the CSV, marked in the `MUTED` column, so nothing is hidden from an assessor |
+| Many FAILs for checks such as GuardDuty in unused regions | Prowler checks region-wide services in every enabled region | Pass `--mutelist-file mutelist-outside-uae.yaml` (in `examples/`): it mutes those checks everywhere except `me-central-1`. Muted rows stay in the CSV with `MUTED` set to `True`, so nothing is hidden from an assessor. (The `mute_non_default_regions` setting has no effect on a Prowler 5.55.0 CLI scan.) |

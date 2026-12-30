@@ -1,0 +1,37 @@
+# The walkthrough's mutelist: examples/mutelist-outside-uae.yaml plus one entry for a simulator gap.
+# The AWS simulator (moto) does not implement DescribeDBEngineVersions, so Prowler cannot tell which
+# database versions are current and reports every version as deprecated. On real AWS this entry is not
+# needed. Muted findings stay in the CSV, marked MUTED.
+
+Mutelist:
+  Accounts:
+    "*":
+      Checks:
+        "guardduty_is_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "GuardDuty is needed where workloads run: me-central-1 only"
+        "securityhub_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "Security Hub is needed where workloads run: me-central-1 only"
+        "config_recorder_all_regions_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "AWS Config recording is needed where workloads run: me-central-1 only"
+        "accessanalyzer_enabled":
+          Regions: ["*"]
+          Resources: ["*"]
+          Exceptions:
+            Regions: ["me-central-1"]
+          Description: "IAM Access Analyzer is needed where workloads run: me-central-1 only"
+        "rds_instance_deprecated_engine_version":
+          Regions: ["*"]
+          Resources: ["*"]
+          Description: "Simulator gap: moto cannot list RDS engine versions (walkthrough only)"

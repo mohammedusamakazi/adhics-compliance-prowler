@@ -11,6 +11,12 @@ your AWS accounts: what passes, what fails and why, and what still needs evidenc
 
 ![ADHICS Compliance for Prowler: map, validate, prove, install, scan](docs/diagrams/hero.svg)
 
+**[Watch the demo](https://mohammedusamakazi.github.io/adhics-compliance-prowler/)**: a narrated, five-minute
+walkthrough in ten practical steps. It installs the pack, scans an AWS organisation, fixes data residency
+and encryption from the terminal, scans again and hands the evidence to an auditor. Every command and
+result is real output from Prowler and this pack, run in CI against a simulated AWS organisation
+([how it is built](demo/README.md)).
+
 ## The problem
 
 Every organisation in Abu Dhabi that handles health information must comply with **ADHICS V2**, the
@@ -75,9 +81,9 @@ Needs Python 3.10 to 3.13 and read-only AWS credentials.
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install "prowler==5.55.0" \
-  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.0"
+  "adhics-compliance-prowler @ git+https://github.com/mohammedusamakazi/adhics-compliance-prowler@v0.2.1"
 prowler aws --list-compliance | grep adhics          # no AWS access needed
-curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.0/examples/prowler-config-uae.yaml
+curl -fsSLO https://raw.githubusercontent.com/mohammedusamakazi/adhics-compliance-prowler/v0.2.1/examples/prowler-config-uae.yaml
 prowler aws --compliance adhics_2.0 --config-file prowler-config-uae.yaml
 ```
 
