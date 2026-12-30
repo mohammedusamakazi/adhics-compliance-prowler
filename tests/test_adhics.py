@@ -11,7 +11,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parent.parent
 PACK = REPO / "frameworks" / "adhics_2.0"
-REGION_CHECK = "organizations_scp_check_deny_regions"
+REGION_CHECK = "organizations_scp_denies_regions_outside_allowlist"  # the pack's strict check
 UAE_REGIONS = ["me-central-1"]
 
 # Registered in sys.modules before running it: dataclasses look the module up there (Python <= 3.12).
@@ -55,7 +55,13 @@ def test_every_region_check_has_both_uae_guardrails():
 def test_cloud_control_is_mapped_with_residency_and_keys():
     cs12 = next(r for r in generated["requirements"] if r["id"] == "CS 1.2")
     assert cs12["attributes"]["Coverage"] == "Partial"
-    assert {REGION_CHECK, "kms_cmk_are_used", "kms_cmk_not_multi_region"} <= set(cs12["checks"]["aws"])
+    assert {REGION_CHECK, "ec2_ebs_volume_encryption", "dynamodb_tables_kms_cmk_encryption_enabled"} <= set(cs12["checks"]["aws"])
+
+
+def test_weak_built_in_region_check_is_not_mapped():
+    """Prowler's built-in check passes unattached or over-permissive policies; the pack's strict check replaces it."""
+    mapped = {c for r in generated["requirements"] for c in r["checks"]["aws"]}
+    assert "organizations_scp_check_deny_regions" not in mapped
 
 
 def test_ids_follow_the_standard_order():
