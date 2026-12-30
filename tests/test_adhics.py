@@ -61,3 +61,17 @@ def test_ids_follow_the_standard_order():
 
 def test_no_requirement_claims_full_coverage():
     assert {r["attributes"]["Coverage"] for r in generated["requirements"]} == {"Partial", "Manual"}
+
+
+def test_example_config_matches_the_guardrail():
+    config = yaml.safe_load((REPO / "examples" / "prowler-config-uae.yaml").read_text())
+    assert config["aws"]["organizations_enabled_regions"] == UAE_REGIONS
+
+
+def test_example_policy_denies_every_region_but_the_uae():
+    """The shape organizations_scp_check_deny_regions accepts: Deny + StringNotEquals aws:RequestedRegion."""
+    policy = json.loads((REPO / "examples" / "scp-deny-outside-uae.json").read_text())
+    deny = [s for s in policy["Statement"] if s["Effect"] == "Deny"]
+    assert deny
+    regions = deny[0]["Condition"]["StringNotEquals"]["aws:RequestedRegion"]
+    assert sorted(regions) == UAE_REGIONS
