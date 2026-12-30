@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "muk-prowler-compliance-packs"
+version = "0.1.0"
+description = "Compliance frameworks for the Prowler cloud security scanner: ADHICS V2 (Abu Dhabi healthcare) mapped to Prowler's AWS checks."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mohammed Usama Kazi" }]
+keywords = ["prowler", "compliance", "adhics", "healthcare", "aws", "cloud-security", "uae"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Intended Audience :: System Administrators",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Install with: pip install "muk-prowler-compliance-packs[runtime]"
+runtime = ["prowler>=5.55.0,<6"]
+
+[project.urls]
+Source = "https://github.com/mohammedusamakazi/muk-prowler-compliance-packs"
+
+# Prowler discovers universal (multi-provider) frameworks through this entry point group.
+# The name is free-form; the value is the package directory that holds the JSON files.
+[project.entry-points."prowler.compliance.universal"]
+muk = "muk_prowler_packs.universal"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/muk_prowler_packs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

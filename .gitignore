@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/*.whl
+dist/*.tar.gz
+*.egg-info/
+
+# Prowler output from local or CI runs
+output/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Never commit regulator PDFs: link to the publisher instead
+*.pdf
