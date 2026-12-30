@@ -11,6 +11,12 @@ your AWS accounts: what passes, what fails and why, and what still needs evidenc
 
 ![ADHICS Compliance for Prowler: map, validate, prove, install, scan](docs/diagrams/hero.svg)
 
+**[Watch the demo](https://mohammedusamakazi.github.io/adhics-compliance-prowler/)**: a narrated, five-minute
+walkthrough in ten practical steps. It installs the pack, scans an AWS organisation, fixes data residency
+and encryption from the terminal, scans again and hands the evidence to an auditor. Every command and
+result is real output from Prowler and this pack, run in CI against a simulated AWS organisation
+([how it is built](demo/README.md)).
+
 ## The problem
 
 Every organisation in Abu Dhabi that handles health information must comply with **ADHICS V2**, the
