@@ -1,0 +1,19 @@
+# Prowler configuration for an ADHICS scan. Pass it with:
+#   prowler aws --compliance adhics_2.0 --config-file examples/prowler-config-uae.yaml
+#
+# Prowler validates this file and keeps only the keys it contains; every other check falls back
+# to its built-in default. To keep Prowler's other defaults as configured in its own config.yaml,
+# copy that file instead and change the keys below.
+
+aws:
+  # Data residency (ADHICS CS 1.2, CO 9.2, DP 1.4). The ADHICS pack's guardrails require this list
+  # to be exactly the UAE region. Leaving it empty or adding any other region forces those three
+  # requirements to FAIL, with the reason in the report. me-south-1 is Bahrain, not the UAE.
+  organizations_enabled_regions:
+    - me-central-1
+
+  # Entity-defined periods. ADHICS leaves these to the entity: set them to your own policy values.
+  max_unused_access_keys_days: 45       # AC 2.1, HR 4.3: disable access keys unused this long
+  max_console_access_days: 45           # AC 2.1, HR 4.3: disable console passwords unused this long
+  log_group_retention_days: 365         # CO 6.2, IM 2.5: minimum CloudWatch Logs retention
+  inspector2_active_finding_max_age_days: 30   # CO 7.1: deadline to fix a vulnerability finding
