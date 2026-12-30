@@ -65,6 +65,30 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
+def facts(data: dict) -> dict:
+    """The numbers the narration speaks, all taken from the scans and the pack."""
+    s1, s2, s3 = data["scans"]
+    controls = data["controls"]
+    flipped = lambda a, b: sorted(k for k in a["status"] if a["status"][k] == "fail" and b["status"].get(k) == "pass")
+    extra = sorted({r for r in data["region_policy"]["before_regions"]} - {"me-central-1"})
+    return {
+        "controls": len(controls),
+        "domains": len({c["domain"] for c in controls}),
+        "checks": len({c for x in controls for c in x["checks"]}),
+        "manual": sum(1 for c in controls if not c["checks"]),
+        "bt": sum(1 for c in controls if c["tier"] in ("Basic", "Transitional")),
+        "sp": sum(1 for c in controls if c["sp"]),
+        "sp_manual": sum(1 for c in controls if c["sp"] and not c["checks"]),
+        "s1_fail": s1["counts"]["fail"], "s1_pass": s1["counts"]["pass"],
+        "s2_fail": s2["counts"]["fail"], "s3_fail": s3["counts"]["fail"], "s3_pass": s3["counts"]["pass"],
+        "s1_ff": s1["failing_findings"], "s2_ff": s2["failing_findings"], "s3_ff": s3["failing_findings"],
+        "muted": s3["muted_findings"],
+        "r1_flipped": " and ".join(flipped(s1, s2)), "r2_flipped": " and ".join(flipped(s2, s3)),
+        "extra_region": ", ".join(extra),
+        "scan_seconds": round(sum(data["seconds"][f"scan-{n}"] for n in (1, 2, 3)) / 3),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scans", type=Path, required=True)
@@ -101,6 +125,7 @@ def main() -> None:
             "before_regions": run["regions"][::-1] if run["regions"][0] != "me-central-1" else run["regions"],
         },
     }
+    data["facts"] = facts(data)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     s = data["scans"]

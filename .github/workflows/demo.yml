@@ -44,22 +44,28 @@ jobs:
 
   voice:
     name: Narration (Kokoro voice model)
+    needs: scans
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    if: ${{ hashFiles('demo/narration.json') != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-scans
+          path: demo-out
+      - name: Build the walkthrough data from the scans
+        run: python demo/build_demo_data.py --scans demo-out --out walkthrough/data.json
       - name: Install the voice model's tools
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
           pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
-          pip install "kokoro==0.9.4" "soundfile==0.14.0"
+          pip install "kokoro==0.9.4" "transformers==4.51.3" "soundfile==0.14.0"
       - name: Speak the narration
-        run: python demo/speak.py --narration demo/narration.json --out narration
+        run: python demo/speak.py --narration demo/narration.json --data walkthrough/data.json --out walkthrough/audio
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: demo-narration
-          path: narration
+          name: demo-walkthrough
+          path: walkthrough
