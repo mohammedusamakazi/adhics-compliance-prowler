@@ -111,6 +111,9 @@ def main() -> None:
     run = json.loads((args.scans / "run.json").read_text(encoding="utf-8"))
     terminal = {name: tidy((args.scans / f"{name}.txt").read_text(encoding="utf-8"))
                 for name in ("list-compliance", "list-requirements", "scan-1", "scan-2", "scan-3", "builtin-region-check")}
+    # The page shows only the start of the two listings.
+    terminal["list-compliance"] = terminal["list-compliance"][:8]
+    terminal["list-requirements"] = terminal["list-requirements"][:12]
     with (args.scans / "builtin" / "builtin.csv").open(encoding="utf-8", newline="") as handle:
         builtin = [{"status": r["STATUS"], "message": r["STATUS_EXTENDED"]} for r in csv.DictReader(handle, delimiter=";")]
 
