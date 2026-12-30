@@ -1,0 +1,49 @@
+# Renders every Mermaid diagram in the Markdown docs to SVG with the project theme, and checks the hero
+# image is current. Fails on a Mermaid syntax error; the rendered files are attached to the run.
+# Chromium runs without its sandbox: Ubuntu 24.04 runners block it, and it only renders our own files.
+name: diagrams
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["**.md", "docs/diagrams/**", "src/muk_prowler_packs/universal/*.json", ".github/workflows/diagrams.yml"]
+  push:
+    branches: [main]
+    paths: ["**.md", "docs/diagrams/**", "src/muk_prowler_packs/universal/*.json", ".github/workflows/diagrams.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Hero image matches the generated pack
+        run: |
+          python docs/diagrams/generate.py "$RUNNER_TEMP"
+          diff "$RUNNER_TEMP/hero.svg" docs/diagrams/hero.svg
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Render Mermaid diagrams in the docs
+        run: |
+          mkdir -p rendered
+          for doc in README.md docs/*.md; do
+            grep -q '^```mermaid' "$doc" || continue
+            echo "rendering $doc"
+            npx --yes @mermaid-js/mermaid-cli@11.17.1 \
+              --input "$doc" \
+              --output "rendered/$(basename "$doc")" \
+              --configFile docs/diagrams/mermaid.config.json \
+              --puppeteerConfigFile docs/diagrams/puppeteer.config.json \
+              --backgroundColor "#F6F5F1"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: diagrams
+          path: rendered/
