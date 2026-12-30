@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mohammedusamakazi/muk-prowler-compliance-packs/schema/controls.schema.json",
+  "title": "Control mapping file",
+  "description": "One entry per control of a compliance standard, with its mapping to Prowler checks.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "domain", "control", "category", "service_provider", "summary", "coverage", "checks", "rationale"],
+    "properties": {
+      "id": {
+        "description": "Official control ID, e.g. 'CS 1.2'.",
+        "type": "string",
+        "pattern": "^[A-Z]{2} [0-9]+\\.[0-9]+$"
+      },
+      "name": {
+        "description": "The standard's short control title.",
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 120
+      },
+      "domain": { "type": "string", "minLength": 3 },
+      "control": {
+        "description": "Parent control, e.g. 'CS 1 Cloud Security Policy'.",
+        "type": "string",
+        "pattern": "^[A-Z]{2} [0-9]+ .+$"
+      },
+      "category": { "enum": ["Basic", "Transitional", "Advanced"] },
+      "service_provider": {
+        "description": "True when the standard tags the control for healthcare technology and service providers.",
+        "type": "boolean"
+      },
+      "uae_ia": {
+        "description": "UAE Information Assurance Regulation references printed next to the control, if any.",
+        "type": "string"
+      },
+      "summary": {
+        "description": "Original one-sentence summary. Never the standard's own wording.",
+        "type": "string",
+        "minLength": 20,
+        "maxLength": 260
+      },
+      "coverage": {
+        "description": "partial: checks prove part of the control. manual: no cloud configuration evidence. There is no 'full'.",
+        "enum": ["partial", "manual"]
+      },
+      "checks": {
+        "description": "Prowler check IDs per provider. Empty list means manual.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "aws": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+          }
+        },
+        "required": ["aws"]
+      },
+      "config_requirements": {
+        "description": "Prowler configuration guardrails: the requirement is forced to FAIL when a check ran with a looser setting.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Provider", "Check", "ConfigKey", "Operator", "Value"],
+          "properties": {
+            "Provider": { "enum": ["aws"] },
+            "Check": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+            "ConfigKey": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+            "Operator": { "enum": ["lte", "gte", "eq", "in", "subset", "superset"] },
+            "Value": {}
+          }
+        }
+      },
+      "rationale": {
+        "description": "Why each check proves part of the control, and what stays manual. Required for manual controls too.",
+        "type": "string",
+        "minLength": 30
+      }
+    }
+  }
+}

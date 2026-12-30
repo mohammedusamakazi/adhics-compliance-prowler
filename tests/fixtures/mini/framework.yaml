@@ -1,0 +1,31 @@
+key: mini_1.0
+framework: MINI
+name: Minimal test framework
+version: "1.0"
+description: A three-control framework used only by the unit tests.
+source:
+  publisher: Test publisher
+  title: Minimal test framework
+  reference: TEST/1
+  published: "2026-01"
+  effective: "2026-01"
+  next_revision: "2027-01"
+  url: https://example.invalid/
+expected:
+  total: 3
+  by_domain:
+    Cloud Security: 2
+    Human Resource Security: 1
+  by_category:
+    Basic: 1
+    Transitional: 2
+    Advanced: 0
+  service_provider: 1
+domains:
+  HR: Human Resource Security
+  CS: Cloud Security
+providers: [aws]
+prowler_checks_snapshot: tests/fixtures/mini/checks.txt
+outputs:
+  json: build/test/mini_1.0.json
+  coverage_report: build/test/mini_1.0.md

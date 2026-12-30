@@ -1,0 +1,4 @@
+# test snapshot
+organizations_scp_check_deny_regions
+kms_cmk_are_used
+cloudtrail_multi_region_enabled
