@@ -35,6 +35,8 @@ REPO = Path(__file__).resolve().parents[1]
 UAE, IRELAND = "me-central-1", "eu-west-1"
 REGIONS = [UAE, IRELAND]
 PORT = 5055
+PG_VERSION = "16.4"
+DEMO_MUTELIST = Path(__file__).resolve().parent / "mutelist-demo.yaml"
 
 
 def env() -> dict:
@@ -71,7 +73,7 @@ def scan(n: int, out: Path, timings: dict) -> None:
     folder = out / f"scan-{n}"
     folder.mkdir(parents=True, exist_ok=True)
     prowler(["--compliance", "adhics_2.0", "--config-file", str(REPO / "examples" / "prowler-config-uae.yaml"),
-             "--mutelist-file", str(REPO / "examples" / "mutelist-outside-uae.yaml"),
+             "--mutelist-file", str(DEMO_MUTELIST),
              "--region", *REGIONS, "--output-formats", "csv", "json-ocsf",
              "--output-directory", str(folder), "--output-filename", f"muk-health-scan-{n}"],
             out, f"scan-{n}", timings)
@@ -109,11 +111,7 @@ def main() -> None:
         snap = ec2.create_snapshot(VolumeId=vol, Description="emr-attachments nightly")["SnapshotId"]
 
         rds = boto3.client("rds", region_name=UAE)
-        # Use the newest PostgreSQL version the simulated region offers, as a real team would.
-        offered = [v["EngineVersion"] for v in rds.describe_db_engine_versions(Engine="postgres")["DBEngineVersions"]]
-        pg_version = max(offered, key=lambda v: [int(x) for x in v.split(".") if x.isdigit()])
-        family = f"postgres{pg_version.split('.')[0]}"
-        rds.create_db_instance(DBInstanceIdentifier="emr-prod", Engine="postgres", EngineVersion=pg_version,
+        rds.create_db_instance(DBInstanceIdentifier="emr-prod", Engine="postgres", EngineVersion=PG_VERSION,
                                DBInstanceClass="db.t3.medium",
                                AllocatedStorage=50, MasterUsername="emradmin", MasterUserPassword="not-a-real-password-1",
                                StorageEncrypted=False, BackupRetentionPeriod=7)
@@ -154,7 +152,7 @@ def main() -> None:
         rds.copy_db_snapshot(SourceDBSnapshotIdentifier="emr-prod-pre-encryption",
                              TargetDBSnapshotIdentifier="emr-prod-encrypted", KmsKeyId=key)
         # The restored database also gets a parameter group that refuses connections without TLS.
-        rds.create_db_parameter_group(DBParameterGroupName="emr-postgres-tls", DBParameterGroupFamily=family,
+        rds.create_db_parameter_group(DBParameterGroupName="emr-postgres-tls", DBParameterGroupFamily=f"postgres{PG_VERSION.split('.')[0]}",
                                       Description="emr: TLS required")
         rds.modify_db_parameter_group(DBParameterGroupName="emr-postgres-tls", Parameters=[
             {"ParameterName": "rds.force_ssl", "ParameterValue": "1", "ApplyMethod": "pending-reboot"}])
@@ -166,7 +164,7 @@ def main() -> None:
         rds.delete_db_snapshot(DBSnapshotIdentifier="emr-prod-pre-encryption")
         steps.append({"after": 2, "what": "encryption at rest", "resources": {
             "key": key, "volume": new_vol, "snapshot": new_snap, "database": "emr-prod-v2",
-            "parameter_group": "emr-postgres-tls", "postgres": pg_version}})
+            "parameter_group": "emr-postgres-tls", "postgres": PG_VERSION}})
         scan(3, out, timings)
     finally:
         server.stop()
