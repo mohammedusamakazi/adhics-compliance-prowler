@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import yaml
@@ -13,8 +14,10 @@ PACK = REPO / "frameworks" / "adhics_2.0"
 REGION_CHECK = "organizations_scp_check_deny_regions"
 UAE_REGIONS = ["me-central-1"]
 
-spec = importlib.util.spec_from_file_location("build", REPO / "scripts" / "build.py")
+# Registered in sys.modules before running it: dataclasses look the module up there (Python <= 3.12).
+spec = importlib.util.spec_from_file_location("adhics_build_script", REPO / "scripts" / "build.py")
 build = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = build
 spec.loader.exec_module(build)
 
 framework = yaml.safe_load((PACK / "framework.yaml").read_text())
